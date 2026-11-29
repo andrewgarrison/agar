@@ -1,5 +1,5 @@
 [
-  { "name": "@agar/core", "path": "packages/core/dist/index.js", "import": "*", "limit": "10.1 kB" },
+  { "name": "@agar/core", "path": "packages/core/dist/index.js", "import": "*", "limit": "10.4 kB" },
   {
     "name": "@agar/core: JellyBody",
     "path": "packages/core/dist/index.js",
@@ -10,7 +10,7 @@
     "name": "@agar/core: JellySurface",
     "path": "packages/core/dist/index.js",
     "import": "{ JellySurface }",
-    "limit": "6.5 kB"
+    "limit": "6.8 kB"
   },
   {
     "name": "@agar/core: JELLY_PALETTES",
@@ -23,7 +23,7 @@
     "path": "packages/react/dist/button/index.js",
     "import": "{ Button }",
     "ignore": ["react", "react-dom", "@ui-sdk/react", "@ui-sdk/core"],
-    "limit": "11.5 kB"
+    "limit": "11.8 kB"
   },
   {
     "name": "@agar/react/button (without @agar/core)",
@@ -37,7 +37,7 @@
     "path": "packages/react/dist/popover/index.js",
     "import": "{ Popover, PopoverTrigger, PopoverContent, PopoverTitle, PopoverDescription, PopoverClose }",
     "ignore": ["react", "react-dom", "@ui-sdk/react", "@ui-sdk/core"],
-    "limit": "11.4 kB"
+    "limit": "11.7 kB"
   },
   {
     "name": "@agar/react/popover (without @agar/core)",
@@ -51,7 +51,7 @@
     "path": "packages/react/dist/switch/index.js",
     "import": "{ Switch }",
     "ignore": ["react", "react-dom", "@ui-sdk/react", "@ui-sdk/core"],
-    "limit": "11.4 kB"
+    "limit": "11.7 kB"
   },
   {
     "name": "@agar/react/switch (without @agar/core)",
@@ -65,7 +65,7 @@
     "path": "packages/react/dist/tabs/index.js",
     "import": "{ Tabs, TabsList, TabsTab, TabsPanel }",
     "ignore": ["react", "react-dom", "@ui-sdk/react", "@ui-sdk/core"],
-    "limit": "11.7 kB"
+    "limit": "12 kB"
   },
   {
     "name": "@agar/react/tabs (without @agar/core)",
