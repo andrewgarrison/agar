@@ -72,8 +72,10 @@ pre code {
   height: var(--header);
   padding: 0 1.25rem;
   border-bottom: 1px solid var(--line);
-  background: color-mix(in srgb, var(--page) 85%, transparent);
-  backdrop-filter: blur(12px);
+  /* Solid, not frosted: a backdrop blur over the whole page cost CI's
+     software-rendered WebKit about a third of its frame rate, and the jelly
+     tests need it. */
+  background: var(--page);
 }
 
 .skip-link {
