@@ -10,3 +10,5 @@ blob-report/
 .size-limit-cache/
 .DS_Store
 .env*.local
+.vercel
+.env*
