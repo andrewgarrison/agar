@@ -2,7 +2,7 @@ import type { Locator, Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
 import type { Measure } from './jelly';
-import { boxOf, settledJelly } from './jelly';
+import { boxOf, settledJelly, stillCanvas, supportsWebGL2 } from './jelly';
 import type { Pixel } from './screen';
 import { contrast, luminance, middle, shot, spread } from './screen';
 
@@ -27,9 +27,13 @@ async function hideLabels(page: Page): Promise<void> {
   await page.addStyleTag({ content: '.agar-button-label { color: transparent; }' });
 }
 
-/** The glass behind a button's label, as seen on screen once the jelly settles. */
+/**
+ * The glass behind a button's label, as seen on screen once nothing on its
+ * canvas changes: the jelly has settled and its rim light has turned. (Where
+ * Canvas 2D draws, a dark frost fill is fainter than the glass cutoff.)
+ */
 async function glassBehind(page: Page, name: string): Promise<Pixel[]> {
-  await settledJelly(button(page, name), { solid: GLASS });
+  await stillCanvas(button(page, name));
   const image = await shot(page, button(page, name).locator('.agar-button-label'));
   return middle(image, 0, 1);
 }
@@ -131,16 +135,23 @@ test.describe('button glass', () => {
     await open(page);
     const root = button(page, 'Publish');
     const box = await boxOf(root);
-    // Beside the button, not over it, so the jelly's hover lean doesn't move it.
+    // Beside the button, not over it, so the jelly's hover lean doesn't move
+    // it, and jumping across, never over it.
     const across = box.y + box.height / 2;
-    await page.mouse.move(Math.max(1, box.x - 120), across);
-    const lean = async (): Promise<number> => {
-      const value = await rimLean(root);
-      return value;
+    const leanFrom = async (x: number): Promise<number> => {
+      await page.mouse.move(x, across);
+      // The light eases round: wait until nothing on the canvas changes.
+      await stillCanvas(root);
+      const lean = await rimLean(root);
+      return lean;
     };
-    await expect.poll(lean).toBeGreaterThan(0);
-    await page.mouse.move(box.x + box.width + 120, across, { steps: 4 });
-    await expect.poll(lean).toBeLessThan(0);
+    const fromLeft = await leanFrom(Math.max(1, box.x - 120));
+    const fromRight = await leanFrom(box.x + box.width + 120);
+    // Brighter at the left end from the left, and at the right end from the
+    // right. Only WebGL draws the rim light: Canvas 2D (CI's headless Firefox,
+    // which has no GL driver) draws a flat fill that ignores the cursor.
+    const turned = Math.sign(fromLeft) - Math.sign(fromRight);
+    expect(turned).toBe(2 * Number(await supportsWebGL2(page)));
   });
 
   test('declares a backdrop blur', async ({ page }) => {
