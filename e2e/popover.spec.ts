@@ -24,10 +24,10 @@ async function open(page: Page): Promise<void> {
   await expect(page.locator('.agar-popover').first()).toHaveAttribute('data-jelly', 'ready');
 }
 
-/** The trigger's centre, in CSS px down from the panel's top edge. */
-async function triggerCentre(page: Page): Promise<number> {
+/** The trigger's bottom edge, where the jelly drips from, in CSS px down from the panel's top edge. */
+async function triggerEdge(page: Page): Promise<number> {
   const [from, box] = [await boxOf(trigger(page)), await boxOf(panel(page))];
-  return from.y + from.height / 2 - box.y;
+  return from.y + from.height - box.y;
 }
 
 /** How far the settled jelly's centre is from the panel's middle, in px. */
@@ -152,8 +152,8 @@ test.describe('popover jelly', () => {
     const [first = Number.NaN] = await openAndTrack(page, 20);
     // It settles in the middle of the panel...
     expect(await offCentre(page)).toBeLessThan(3);
-    // ...having started at least halfway toward the trigger.
-    const [rest, from] = [await settledJelly(panel(page), DOWN), await triggerCentre(page)];
+    // ...having started at least halfway toward the trigger's edge, as a drop.
+    const [rest, from] = [await settledJelly(panel(page), DOWN), await triggerEdge(page)];
     expect(first).toBeLessThan(rest - (rest - from) / 2);
   });
 

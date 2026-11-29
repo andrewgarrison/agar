@@ -165,10 +165,11 @@ export class JellyBody {
       return false;
     }
     const idle = this.reducedMotion || this.params.breathe === 0;
+    // A pointer resting on the body doesn't keep it awake once its lean has
+    // eased in: `setPointer` changes it, and the owner wakes the surface then.
     return (
       idle &&
-      this.pointer === null &&
-      this.hover <= AWAKE &&
+      Math.abs(this.hover - this.hoverGoal()) <= AWAKE &&
       Math.abs(this.opacity - this.opacityGoal) <= OPACITY_STILL &&
       this.edges.isStill() &&
       this.ring.isStill() &&
@@ -208,8 +209,11 @@ export class JellyBody {
     this.time += dt;
     this.opacity = ease(this.opacity, this.opacityGoal, dt * this.fadeRate);
     this.restWidth = ease(this.restWidth, home.right - home.left, dt * REST_RATE);
-    const hoverGoal = this.pointer !== null && !this.reducedMotion ? 1 : 0;
-    this.hover = ease(this.hover, hoverGoal, dt * HOVER_RATE);
+    this.hover = ease(this.hover, this.hoverGoal(), dt * HOVER_RATE);
+  }
+
+  private hoverGoal(): number {
+    return this.pointer !== null && !this.reducedMotion ? 1 : 0;
   }
 
   private shape(box: GoalBox): void {

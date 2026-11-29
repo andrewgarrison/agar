@@ -247,15 +247,17 @@ describe('an idle body', () => {
     expect(body.isAsleep()).toBe(false);
   });
 
-  it('stays awake while the pointer is over it, and sleeps once it leaves', () => {
-    expect.assertions(2);
+  it('stays awake while it leans toward the pointer, and sleeps once it has', () => {
+    expect.assertions(3);
     const body = placed();
     body.setPointer({ x: 30, y: -5 });
-    simulate(body, 1);
+    simulate(body, 0.1);
     expect(body.isAsleep()).toBe(false);
-    body.setPointer(null);
+    // A resting pointer doesn't keep it drawing: the cost adds up on a slow renderer.
     simulate(body, 3);
     expect(body.isAsleep()).toBe(true);
+    body.setPointer(null);
+    expect(body.isAsleep()).toBe(false);
   });
 
   it('fades smoothly', () => {
