@@ -12,10 +12,11 @@ export interface Tickable {
 }
 
 // Never simulate more than this many seconds in one frame (after a stall).
-// Down to 10 fps the physics keeps real time, in fixed steps, so a slow
+// Down to 4 fps the physics keeps real time, in fixed steps, so a slow
 // device still finishes on time: the popover's shrink has to end before the
-// stylesheet hides the closing panel. A hidden tab stops the loop instead.
-const MAX_FRAME = 0.1;
+// stylesheet hides the closing panel. A popover and its jelly trigger draw
+// at about 5 fps in CI's software WebKit. A hidden tab stops the loop instead.
+const MAX_FRAME = 0.25;
 const MS_PER_SECOND = 1000;
 
 export class Loop {

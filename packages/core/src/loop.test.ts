@@ -49,7 +49,7 @@ function warmingUp(page: FakePage): Recorder {
 }
 
 describe(Loop, () => {
-  it('steps the time since the last frame, up to a tenth of a second', () => {
+  it('steps the time since the last frame, up to a quarter of a second', () => {
     expect.assertions(1);
     const page = fakePage();
     const surface = recorder();
@@ -57,7 +57,7 @@ describe(Loop, () => {
     page.frameAt(16);
     page.frameAt(16 + 40);
     page.frameAt(16 + 40 + 500);
-    expect(surface.steps.slice(1)).toStrictEqual([Math.round(0.04 / STEP), Math.round(0.1 / STEP)]);
+    expect(surface.steps.slice(1)).toStrictEqual([Math.round(0.04 / STEP), Math.round(0.25 / STEP)]);
   });
 
   it("leaves the renderer's warm-up out of the physics", () => {
