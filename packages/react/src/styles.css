@@ -418,45 +418,14 @@
   }
 
   /* === Popover === */
-  .agar-popover-trigger,
+  /* The trigger is an Agar button (.agar-button), so it takes the button's look. */
   .agar-popover {
     --agar-popover-focus: var(--agar-focus);
   }
 
-  .agar-popover-trigger {
-    --agar-popover-trigger: light-dark(rgb(100 115 135 / 0.12), rgb(255 255 255 / 0.08));
-    --agar-popover-trigger-hover: light-dark(rgb(100 115 135 / 0.2), rgb(255 255 255 / 0.14));
-    --agar-popover-trigger-edge: light-dark(rgb(100 115 135 / 0.5), rgb(255 255 255 / 0.3));
-    --agar-popover-trigger-text: light-dark(#0b1b2b, #fff);
-
-    height: 40px;
-    margin: 0;
-    padding: 0 18px;
-    border: 1px solid var(--agar-popover-trigger-edge);
-    border-radius: 9999px;
-    background: var(--agar-popover-trigger);
-    color: var(--agar-popover-trigger-text);
-    font: inherit;
-    font-size: 0.875rem;
-    font-weight: 500;
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  .agar-popover-trigger:hover,
-  .agar-popover-trigger[data-open] {
-    background: var(--agar-popover-trigger-hover);
-  }
-
-  .agar-popover-trigger:focus-visible,
   .agar-popover-close:focus-visible {
     outline: 2px solid var(--agar-popover-focus);
     outline-offset: 2px;
-  }
-
-  .agar-popover-trigger[data-disabled] {
-    opacity: 0.5;
-    cursor: not-allowed;
   }
 
   /* The panel. The jelly draws its glass; until it's ready, and whenever it
@@ -579,7 +548,6 @@
   }
 
   @media (forced-colors: active) {
-    .agar-popover-trigger,
     .agar-popover-close {
       border-color: ButtonText;
     }

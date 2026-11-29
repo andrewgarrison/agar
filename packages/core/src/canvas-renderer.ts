@@ -1,9 +1,11 @@
 // The Canvas 2D fallback, for browsers without WebGL2: a flat fill in the
-// palette's top colour, rounded by stroking ROUND px round the ring.
+// palette's top colour, rounded by stroking ROUND px round the ring. A neck
+// isn't melted in here: only its mask is cut out.
 
 import type { DrawItem, DrawTarget } from './draw-target';
 import { growCanvas, isVisible } from './draw-target';
 import { ROUND } from './params';
+import { ringBounds } from './ring-bounds';
 
 const CHANNEL = 255;
 
@@ -16,6 +18,20 @@ function trace(scratch: CanvasRenderingContext2D, { width, height, dpr, origin }
     scratch.lineTo(pts[index] ?? 0, pts[index + 1] ?? 0);
   }
   scratch.closePath();
+}
+
+// Nothing is drawn inside a neck's box: its owner draws there.
+function cutNeck(scratch: CanvasRenderingContext2D, body: DrawItem['body']): void {
+  const neck = body.neck.shape(ringBounds(body.pts));
+  if (neck === null) {
+    return;
+  }
+  const { box, radius } = neck;
+  scratch.globalCompositeOperation = 'destination-out';
+  scratch.beginPath();
+  scratch.roundRect(box.left, box.top, box.right - box.left, box.bottom - box.top, radius);
+  scratch.fill();
+  scratch.globalCompositeOperation = 'source-over';
 }
 
 function paint(scratch: CanvasRenderingContext2D, color: string): void {
@@ -52,6 +68,7 @@ export class CanvasRenderer {
     // The fill and stroke overlap, so draw them opaque and apply the alpha when copying.
     const { red, green, blue, alpha } = palette.tintTop;
     paint(scratch, `rgb(${red * CHANNEL} ${green * CHANNEL} ${blue * CHANNEL})`);
+    cutNeck(scratch, body);
     ctx.globalAlpha = alpha * body.opacity;
     ctx.drawImage(this.scratch, 0, 0, width, height, 0, 0, width, height);
     ctx.globalAlpha = 1;

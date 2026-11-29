@@ -182,7 +182,7 @@ test.describe('popover jelly', () => {
   test('every surface shares one WebGL context', async ({ page }) => {
     await patchContexts(page);
     await open(page);
-    await expect(page.locator('[data-jelly="ready"]')).toHaveCount(4);
+    await expect(page.locator('[data-jelly="ready"]')).toHaveCount(8);
     // The shared renderer makes its context on the first draw, not at mount.
     await trigger(page).click();
     await settledJelly(panel(page), DOWN);

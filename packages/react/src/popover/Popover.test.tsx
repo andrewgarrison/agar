@@ -211,7 +211,8 @@ describe(PopoverContent, () => {
     const { container, unmount } = render(<Rename />);
     // The panel stays in the page while closed, so the jelly is ready before the first open.
     expect(container.ownerDocument.querySelector('.agar-popover')).toHaveAttribute('data-jelly', 'ready');
-    expect(surfaceCount()).toBe(1);
+    // One for the panel, one for the trigger's button glass.
+    expect(surfaceCount()).toBe(2);
     unmount();
     expect(surfaceCount()).toBe(0);
   });

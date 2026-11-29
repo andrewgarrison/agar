@@ -14,6 +14,12 @@
 // body's. The darkening is black (blue-tinted at the top) at alpha 1 - M, so
 // the page shows through at M; the light is white laid over it. The tint is
 // only the Canvas 2D fallback's flat fill.
+//
+// A neck (neck.ts) melts the ring into a second rounded box (uNeckBox) with a
+// smooth minimum whose softness gathers at a waist, so the bridge between
+// them thins to a thread and breaks (after bilalgursen/liquid-glass's gooey
+// popup, MIT). Nothing is drawn inside the box itself: its owner draws there.
+// Lens lighting doesn't melt yet; it only takes the mask.
 
 export const VERTEX_SHADER = `#version 300 es
 void main() {
@@ -36,6 +42,9 @@ uniform float uOpacity;
 uniform vec4 uInner;    // left, top, right, bottom of a box inside the ring
 uniform float uLens;    // 1: lens lighting, 0: jelly lighting
 uniform vec3 uLight;    // lens: the way the cursor is (x, y), and how far the rim has turned to it
+uniform vec4 uNeckBox;  // neck: the box's centre and half size (half size 0: no neck)
+uniform vec2 uNeckShape; // its corner radius, and the union's softness (0: only the mask)
+uniform vec4 uWaist;    // where the softness gathers: x, y, width, and 1 when the gap runs up and down
 out vec4 outColor;
 
 // How far the rim light leans toward the cursor.
@@ -57,6 +66,53 @@ float sdPoly(vec2 p, out vec2 nearest) {
     if (all(c) || all(not(c))) s = -s;
   }
   return s * sqrt(d);
+}
+
+// Signed distance to the neck's box, and its outward direction.
+float sdNeck(vec2 p, out vec2 dir) {
+  vec2 rel = p - uNeckBox.xy;
+  float r = min(uNeckShape.x, min(uNeckBox.z, uNeckBox.w));
+  vec2 q = abs(rel) - uNeckBox.zw + r;
+  vec2 outer = max(q, 0.0);
+  float len = length(outer);
+  if (len > 1e-4) {
+    dir = outer / len * sign(rel + vec2(1e-6));
+  } else {
+    dir = q.x > q.y ? vec2(sign(rel.x + 1e-6), 0.0) : vec2(0.0, sign(rel.y + 1e-6));
+  }
+  return len + min(max(q.x, q.y), 0.0) - r;
+}
+
+bool hasNeck() { return uNeckBox.z > 0.0; }
+
+// The ring's distance d and outward direction dir, melted into the neck's box.
+float melt(vec2 p, float d, inout vec2 dir) {
+  if (!hasNeck() || uNeckShape.y <= 0.0) return d;
+  float n = ((uWaist.w > 0.5 ? p.x - uWaist.x : p.y - uWaist.y)) / max(uWaist.z, 1.0);
+  // A peaked falloff: as the softness drops, the bridge thins into a thread before it breaks.
+  float k = uNeckShape.y * exp(0.2 - sqrt(n * n + 0.04));
+  vec2 boxDir;
+  float b = sdNeck(p, boxDir);
+  // Only bridge where the two face each other, as the box's bottom faces a
+  // panel's top. Where they face the same way (the body tucked inside the
+  // box) or across (the box's sides above a wider body) the union would
+  // swell the box's own outline into a white rim round it.
+  k *= 1.0 - smoothstep(-0.6, 0.0, dot(boxDir, dir));
+  // Where it doesn't bridge, the box sinks into itself, under the mask: a
+  // plain union would draw its edge and its shadow round the trigger until
+  // the neck snaps, then drop them all at once.
+  b += 30.0 * (1.0 - smoothstep(0.0, 4.0, k));
+  k = max(k, 1e-3);
+  float h = clamp(0.5 + 0.5 * (b - d) / k, 0.0, 1.0);
+  dir = normalize(mix(boxDir, dir, h) + vec2(0.0, -1e-5));
+  return mix(b, d, h) - k * h * (1.0 - h);
+}
+
+// 1 outside the neck's box, 0 inside it, softened over a pixel or so.
+float unmasked(vec2 p) {
+  if (!hasNeck()) return 1.0;
+  vec2 dir;
+  return smoothstep(-0.5, 1.5, sdNeck(p, dir));
 }
 
 vec4 over(vec4 top, vec4 bottom) { return top + bottom * (1.0 - top.a); }
@@ -177,11 +233,17 @@ void main() {
     d = sdPoly(p, nearest) - uRound;
   }
   float px = 1.0 / uDpr;
-  float cover = smoothstep(px, -px, d);
+  float keep = unmasked(p);
   if (uLens > 0.5) {
-    outColor = lens(p, d, nearest, cover) * uOpacity;
+    outColor = lens(p, d, nearest, smoothstep(px, -px, d)) * uOpacity * keep;
     return;
   }
+  // Outward from the ring (inside the polygon it points in, but there the bevel is flat).
+  vec2 dir = p - nearest;
+  float dirLen = length(dir);
+  dir = dirLen > 1e-4 ? dir / dirLen : vec2(0.0);
+  d = melt(p, d, dir);
+  float cover = smoothstep(px, -px, d);
 
   // Soft drop shadow, mostly outside the body. Deeper than 4px inside, the
   // body hides it completely, so skip the second ring walk there.
@@ -189,16 +251,16 @@ void main() {
   float under = smoothstep(-4.0, 1.0, d);
   if (under > 0.0) {
     vec2 nearestS;
-    float ds = sdPoly(p - vec2(0.0, 2.5), nearestS) - uRound;
+    vec2 ps = p - vec2(0.0, 2.5);
+    float ds = sdPoly(ps, nearestS) - uRound;
+    vec2 dirS = ps - nearestS;
+    ds = melt(ps, ds, dirS);
     col.a = (1.0 - smoothstep(-2.0, 5.0, ds)) * under * uShadow;
   }
 
   if (d < px) {
     // Bevel: a quarter circle uRound px wide round the edge, flat inside.
     float q = clamp(-d / uRound, 0.0, 1.0);
-    vec2 dir = p - nearest;
-    float len = length(dir);
-    dir = len > 1e-4 ? dir / len : vec2(0.0);
     float inner = 1.0 - q;
     vec3 n = normalize(vec3(dir * inner, sqrt(max(0.0, 1.0 - inner * inner))));
 
@@ -219,7 +281,7 @@ void main() {
     col = over(body * cover, col);
   }
 
-  outColor = col * uOpacity;
+  outColor = col * uOpacity * keep;
 }`;
 
 /** The fragment shader, compiled for a ring of `points` particles. */

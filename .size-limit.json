@@ -1,16 +1,16 @@
 [
-  { "name": "@agar/core", "path": "packages/core/dist/index.js", "import": "*", "limit": "10.4 kB" },
+  { "name": "@agar/core", "path": "packages/core/dist/index.js", "import": "*", "limit": "12 kB" },
   {
     "name": "@agar/core: JellyBody",
     "path": "packages/core/dist/index.js",
     "import": "{ JellyBody }",
-    "limit": "3.6 kB"
+    "limit": "4.1 kB"
   },
   {
     "name": "@agar/core: JellySurface",
     "path": "packages/core/dist/index.js",
     "import": "{ JellySurface }",
-    "limit": "6.8 kB"
+    "limit": "7.9 kB"
   },
   {
     "name": "@agar/core: JELLY_PALETTES",
@@ -23,7 +23,7 @@
     "path": "packages/react/dist/button/index.js",
     "import": "{ Button }",
     "ignore": ["react", "react-dom", "@ui-sdk/react", "@ui-sdk/core"],
-    "limit": "11.8 kB"
+    "limit": "13.4 kB"
   },
   {
     "name": "@agar/react/button (without @agar/core)",
@@ -37,21 +37,21 @@
     "path": "packages/react/dist/popover/index.js",
     "import": "{ Popover, PopoverTrigger, PopoverContent, PopoverTitle, PopoverDescription, PopoverClose }",
     "ignore": ["react", "react-dom", "@ui-sdk/react", "@ui-sdk/core"],
-    "limit": "11.7 kB"
+    "limit": "14.5 kB"
   },
   {
     "name": "@agar/react/popover (without @agar/core)",
     "path": "packages/react/dist/popover/index.js",
     "import": "{ Popover, PopoverTrigger, PopoverContent, PopoverTitle, PopoverDescription, PopoverClose }",
     "ignore": ["react", "react-dom", "@ui-sdk/react", "@ui-sdk/core", "@agar/core"],
-    "limit": "2.2 kB"
+    "limit": "3.2 kB"
   },
   {
     "name": "@agar/react/switch",
     "path": "packages/react/dist/switch/index.js",
     "import": "{ Switch }",
     "ignore": ["react", "react-dom", "@ui-sdk/react", "@ui-sdk/core"],
-    "limit": "11.7 kB"
+    "limit": "13.4 kB"
   },
   {
     "name": "@agar/react/switch (without @agar/core)",
@@ -65,7 +65,7 @@
     "path": "packages/react/dist/tabs/index.js",
     "import": "{ Tabs, TabsList, TabsTab, TabsPanel }",
     "ignore": ["react", "react-dom", "@ui-sdk/react", "@ui-sdk/core"],
-    "limit": "12 kB"
+    "limit": "13.6 kB"
   },
   {
     "name": "@agar/react/tabs (without @agar/core)",

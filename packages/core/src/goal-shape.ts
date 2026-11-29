@@ -14,6 +14,10 @@ const BREATH = { slowWeight: 0.6, slowSpeed: 1.7, slowWaves: 2, fastWeight: 0.4,
 const BREATH_PHASE = 1.3;
 const MIN_HALF_SIZE = 0.5;
 const NEAR = 0.001;
+// A rounded rectangle's corners keep at least this many ring points each. A
+// big panel has room for few at even spacing (two, at 288px wide), which
+// shows as a cut corner. Pills keep even spacing.
+const CORNER_POINTS = 6;
 
 /** The goal shape's box, after the squish and volume have changed it. */
 export interface GoalBox {
@@ -61,6 +65,7 @@ export function traceGoal(box: GoalBox, radius: number | undefined, goals: reado
       radius: Math.max(1, Math.min(corner, halfWidth, halfHeight)),
     },
     goals,
+    radius === undefined ? 0 : CORNER_POINTS,
   );
 }
 

@@ -4,6 +4,7 @@ import type { JellyBody } from './body';
 import type { CursorLight, DrawItem, DrawTarget } from './draw-target';
 import { growCanvas, isVisible, rgbaToArray } from './draw-target';
 import type { Rect } from './geometry';
+import type { NeckShape } from './neck';
 import { RING, ROUND } from './params';
 import { innerBox, ringBounds } from './ring-bounds';
 import { fragmentShader, VERTEX_SHADER } from './shader';
@@ -45,6 +46,9 @@ interface Uniforms {
   inner: WebGLUniformLocation | null;
   lens: WebGLUniformLocation | null;
   light: WebGLUniformLocation | null;
+  neckBox: WebGLUniformLocation | null;
+  neckShape: WebGLUniformLocation | null;
+  waist: WebGLUniformLocation | null;
 }
 
 function locate(gl: WebGL2RenderingContext, program: WebGLProgram): Uniforms {
@@ -63,6 +67,9 @@ function locate(gl: WebGL2RenderingContext, program: WebGLProgram): Uniforms {
     inner: gl.getUniformLocation(program, 'uInner'),
     lens: gl.getUniformLocation(program, 'uLens'),
     light: gl.getUniformLocation(program, 'uLight'),
+    neckBox: gl.getUniformLocation(program, 'uNeckBox'),
+    neckShape: gl.getUniformLocation(program, 'uNeckShape'),
+    waist: gl.getUniformLocation(program, 'uWaist'),
   };
 }
 
@@ -121,6 +128,19 @@ function scissorTo(gl: WebGL2RenderingContext, target: DrawTarget, { bounds, rea
 interface Reach {
   bounds: Rect;
   reach: number;
+}
+
+// The ring's box, and the neck's box when the two are melted together.
+function drawnBounds(ring: Rect, neck: NeckShape | null): Rect {
+  if (neck === null || neck.softness <= 0) {
+    return ring;
+  }
+  return {
+    left: Math.min(ring.left, neck.box.left),
+    right: Math.max(ring.right, neck.box.right),
+    top: Math.min(ring.top, neck.box.top),
+    bottom: Math.max(ring.bottom, neck.box.bottom),
+  };
 }
 
 // The way the cursor light comes from, as an angle, seen from the body's centre.
@@ -207,10 +227,35 @@ export class GLRenderer {
     gl.uniform2fv(uniforms.points, body.pts);
     gl.uniform2f(uniforms.yRange, top, bottom);
     const bounds = ringBounds(body.pts);
-    scissorTo(gl, target, { bounds, reach: lens ? ROUND + (bottom - top) * LENS_SHADOW : REACH });
+    scissorTo(gl, target, {
+      bounds: this.setNeck(body, bounds),
+      reach: lens ? ROUND + (bottom - top) * LENS_SHADOW : REACH,
+    });
     const inner = (lens ? null : innerBox(body.pts, bounds)) ?? NO_BOX;
     gl.uniform4f(uniforms.inner, inner.left, inner.top, inner.right, inner.bottom);
     return bounds;
+  }
+
+  // The box the ring melts into and isn't drawn inside, or none. Returns
+  // the box to draw in: the ring's, and the neck's when they're melted.
+  private setNeck(body: JellyBody, bounds: Rect): Rect {
+    const { gl, uniforms } = this;
+    const neck = body.neck.shape(bounds);
+    if (neck === null) {
+      gl.uniform4f(uniforms.neckBox, 0, 0, 0, 0);
+      return bounds;
+    }
+    const { box, radius, softness, waist } = neck;
+    gl.uniform4f(
+      uniforms.neckBox,
+      (box.left + box.right) / 2,
+      (box.top + box.bottom) / 2,
+      Math.max(0, (box.right - box.left) / 2),
+      Math.max(0, (box.bottom - box.top) / 2),
+    );
+    gl.uniform2f(uniforms.neckShape, radius, softness);
+    gl.uniform4f(uniforms.waist, waist.x, waist.y, waist.width, waist.vertical ? 1 : 0);
+    return drawnBounds(bounds, neck);
   }
 
   // Lens lighting, or not. A lens's rim leans toward the cursor, as far as it has turned.

@@ -3,9 +3,7 @@ import type { ComponentPropsWithRef, CSSProperties, JSX, MouseEvent, ReactNode }
 import { useMemo, useRef } from 'react';
 
 import { classNames } from '#internal/class-names';
-import { useMergedRef } from '#internal/refs';
-
-import { useButtonJelly } from './use-button-jelly';
+import { useGlassButton } from '#internal/glass-button';
 
 type NativeProps = Omit<ComponentPropsWithRef<'button'>, 'children' | 'disabled' | 'onClick' | 'type'>;
 
@@ -53,7 +51,7 @@ export function Button({
   const glassRef = useRef<HTMLSpanElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const refs = useMemo(() => ({ root: rootRef, glass: glassRef, canvas: canvasRef }), []);
-  const handlers = useButtonJelly(refs, {
+  const { ref: rootRefCallback, handlers } = useGlassButton(refs, ref, {
     onPointerDown,
     onPointerMove,
     onPointerUp,
@@ -64,12 +62,7 @@ export function Button({
     onBlur,
   });
   return (
-    <ButtonRoot
-      {...props}
-      {...handlers}
-      ref={useMergedRef(rootRef, ref)}
-      className={classNames('agar-button', className)}
-    >
+    <ButtonRoot {...props} {...handlers} ref={rootRefCallback} className={classNames('agar-button', className)}>
       <span ref={glassRef} aria-hidden="true" className="agar-button-glass" />
       <canvas ref={canvasRef} aria-hidden="true" className="agar-jelly-canvas" />
       <span className="agar-button-label">{children}</span>

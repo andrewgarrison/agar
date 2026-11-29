@@ -118,9 +118,9 @@ test.describe('button jelly', () => {
     await page.mouse.down();
     const pressed = await trackJelly(root, 20, HEIGHT);
     await page.mouse.up();
-    await page.mouse.move(0, 0);
     expect(lowest(pressed)).toBeLessThan(rest - 2);
-    expect(gap(await settledJelly(root, HEIGHT), rest)).toBeLessThan(0.5);
+    // Back in the corner, once its rim light has eased round as well.
+    expect(gap(await restLitFromCorner(page, root), rest)).toBeLessThan(0.5);
   });
 
   test('holding Space squishes the jelly too', async ({ page }) => {

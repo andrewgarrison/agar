@@ -1,4 +1,5 @@
-// Evenly spaced points round a rounded rectangle.
+// Points round a rounded rectangle: evenly spaced, or with a share kept for
+// each corner, so a big panel's corners stay round.
 
 /** A point on a shape's outline and its outward unit normal. */
 export interface SurfacePoint {
@@ -59,22 +60,49 @@ function place(segment: Segment, distance: number, out: SurfacePoint): void {
   out.y = segment.originY + segment.radius * out.ny + run * out.nx;
 }
 
-function placeAlong(path: readonly Segment[], distance: number, out: SurfacePoint): void {
+// How much more an arc's length counts than a line's, so each corner gets
+// at least `cornerPoints` of the `count` points. 1 when it would anyway.
+function arcWeight(path: readonly Segment[], count: number, cornerPoints: number): number {
+  const corners = 4;
+  const arc = path.find((segment) => segment.radius > 0)?.length ?? 0;
+  const lines = path.reduce((sum, segment) => sum + (segment.radius > 0 ? 0 : segment.length), 0);
+  const spare = count - corners * cornerPoints;
+  if (cornerPoints <= 0 || arc <= 0 || spare <= 0) {
+    return 1;
+  }
+  return Math.max(1, (cornerPoints * lines) / (arc * spare));
+}
+
+interface WeightedPath {
+  readonly path: readonly Segment[];
+  /** How much more an arc's length counts than a line's. */
+  readonly weight: number;
+}
+
+// Places a point `distance` along the path, where arcs count `weight` times their length.
+function placeAlong({ path, weight }: WeightedPath, distance: number, out: SurfacePoint): void {
   let rest = distance;
   for (const segment of path) {
-    if (rest <= segment.length) {
-      place(segment, rest, out);
+    const scale = segment.radius > 0 ? weight : 1;
+    const length = segment.length * scale;
+    if (rest <= length) {
+      place(segment, rest / scale, out);
       return;
     }
-    rest -= segment.length;
+    rest -= length;
   }
 }
 
-/** Writes `points.length` evenly spaced points round `rect`, clockwise on screen from the top centre. */
-export function traceRoundedRect(rect: RoundedRect, points: readonly SurfacePoint[]): void {
+/**
+ * Writes `points.length` points round `rect`, clockwise on screen from the
+ * top centre. They're evenly spaced, except that each corner gets at least
+ * `cornerPoints` of them: the lines between take what's left.
+ */
+export function traceRoundedRect(rect: RoundedRect, points: readonly SurfacePoint[], cornerPoints = 0): void {
   const path = segments(rect);
-  const perimeter = path.reduce((sum, segment) => sum + segment.length, 0);
+  const weight = arcWeight(path, points.length, cornerPoints);
+  const perimeter = path.reduce((sum, segment) => sum + segment.length * (segment.radius > 0 ? weight : 1), 0);
   for (const [index, point] of points.entries()) {
-    placeAlong(path, (index / points.length) * perimeter, point);
+    placeAlong({ path, weight }, (index / points.length) * perimeter, point);
   }
 }
