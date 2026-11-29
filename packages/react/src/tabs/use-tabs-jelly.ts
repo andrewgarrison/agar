@@ -18,7 +18,9 @@ const TAB = '[role="tab"]';
 const PX = 'px';
 
 // The dock's jelly, without idle breathing, so it sleeps once it settles.
-const INDICATOR_PARAMS: Partial<JellyParams> = { breathe: 0 };
+// Hover only hints toward the mouse, as on Button: 1px within 30px, a third
+// of the dock's lean, so the movement stays with the press and the slide between tabs.
+const INDICATOR_PARAMS: Partial<JellyParams> = { breathe: 0, hoverReach: 1, hoverRadius: 30 };
 
 export interface TabsJellyRefs {
   readonly list: RefObject<HTMLDivElement | null>;
@@ -184,8 +186,7 @@ function letGo(jellyRef: RefObject<Jelly | null>, pressedRef: RefObject<boolean>
   }, 0);
 }
 
-// The jelly leans toward a nearby mouse, as the dock's does. Touch and pen
-// have no hover.
+// The jelly gives a little toward a nearby mouse. Touch and pen have no hover.
 function hover(jellyRef: RefObject<Jelly | null>, event: PointerEvent<HTMLDivElement>): void {
   const jelly = jellyRef.current;
   const list = event.currentTarget;
