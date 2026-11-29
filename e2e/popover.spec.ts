@@ -97,7 +97,7 @@ test.describe('popover', () => {
 
   test('opens from the keyboard and moves focus in', async ({ page }) => {
     await open(page);
-    await page.getByRole('link', { name: 'Agar' }).focus();
+    await page.getByRole('link', { name: 'View as Markdown' }).focus();
     await tab(page);
     await expect(trigger(page)).toBeFocused();
     await page.keyboard.press('Enter');

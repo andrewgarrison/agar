@@ -9,15 +9,38 @@ test.describe('docs home', () => {
     await expectNoA11yViolations(page);
   });
 
-  test('icon button is named by VisuallyHidden', async ({ page }) => {
+  test('icon links and buttons are named by VisuallyHidden', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByRole('button', { name: 'Star Agar' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'GitHub' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Dark theme' })).toBeVisible();
   });
 
-  test('keyboard reaches the button', async ({ page }) => {
+  test('the first Tab reaches the skip link', async ({ page }) => {
     await page.goto('/');
     await tab(page);
-    await expect(page.getByRole('button', { name: 'Star Agar' })).toBeFocused();
+    const skip = page.getByRole('link', { name: 'Skip to content' });
+    await expect(skip).toBeFocused();
+    await expect(skip).toBeInViewport();
+  });
+
+  test('the theme button switches the page to dark and back', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.goto('/');
+    const toggle = page.getByRole('button', { name: 'Dark theme' });
+    await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    await toggle.click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    await toggle.click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  });
+
+  test('the theme button remembers the choice', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Dark theme' }).click();
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   });
 
   test('matches the visual baseline @visual', async ({ page }, info) => {

@@ -132,7 +132,7 @@ test.describe('tabs', () => {
 
   test('Tab reaches the selected tab, then moves on to its panel', async ({ page }) => {
     const list = await open(page);
-    await page.getByRole('link', { name: 'Agar' }).focus();
+    await page.getByRole('link', { name: 'View as Markdown' }).focus();
     await tab(page);
     await expect(list.getByRole('tab', { name: 'Tokens' })).toBeFocused();
     await tab(page);

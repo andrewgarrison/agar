@@ -52,7 +52,7 @@ test.describe('switch', () => {
 
   test('Space toggles it and Enter never does', async ({ page }) => {
     const root = await open(page);
-    await tab(page);
+    await page.getByRole('link', { name: 'View as Markdown' }).focus();
     await tab(page);
     await expect(root).toBeFocused();
     await page.keyboard.press('Enter');

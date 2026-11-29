@@ -9,7 +9,11 @@
     "declaration": false,
     "allowJs": false,
     "incremental": true,
-    "plugins": [{ "name": "next" }]
+    "plugins": [{ "name": "next" }],
+    // Lint bans `../` imports, so the docs reach their shared modules by alias.
+    "paths": {
+      "@docs/*": ["./app/_docs/*"]
+    }
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
   "exclude": ["node_modules", ".next"]
