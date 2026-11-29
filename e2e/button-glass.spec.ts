@@ -6,8 +6,11 @@ import { boxOf, settledJelly } from './jelly';
 import type { Pixel } from './screen';
 import { contrast, luminance, middle, shot, spread } from './screen';
 
+// Glass jelly is faint (its body reads 36 to 60 alpha), so count fainter
+// pixels than the default cutoff as jelly, as button.spec.ts does.
+const GLASS = 30;
 // How tall the jelly is: a squish flattens it.
-const HEIGHT: Measure = { axis: 'y', of: 'extent' };
+const HEIGHT: Measure = { axis: 'y', of: 'extent', solid: GLASS };
 
 function button(page: Page, name: string): Locator {
   return page.getByRole('button', { name });
@@ -26,7 +29,7 @@ async function hideLabels(page: Page): Promise<void> {
 
 /** The glass behind a button's label, as seen on screen once the jelly settles. */
 async function glassBehind(page: Page, name: string): Promise<Pixel[]> {
-  await settledJelly(button(page, name), { solid: 30 });
+  await settledJelly(button(page, name), { solid: GLASS });
   const image = await shot(page, button(page, name).locator('.agar-button-label'));
   return middle(image, 0, 1);
 }

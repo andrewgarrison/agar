@@ -21,7 +21,18 @@ export default defineConfig({
   },
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
-    { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
+    {
+      name: 'firefox',
+      use: {
+        ...devices['Desktop Firefox'],
+        // Headless Firefox on Linux (CI) turns WebGL off, having no GPU, so
+        // every jelly there fell back to Canvas 2D and the lens lighting went
+        // untested. Chromium and WebKit draw WebGL in software; this lets
+        // Firefox do the same. The fallback has its own tests in every
+        // browser (patchContexts refuses WebGL).
+        launchOptions: { firefoxUserPrefs: { 'webgl.force-enabled': true } },
+      },
+    },
     { name: 'webkit', use: { ...devices['Desktop Safari'] } },
   ],
   webServer: {
