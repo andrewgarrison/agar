@@ -29,6 +29,14 @@ export interface Measure {
    * it reaches along the axis in CSS px, which a squish changes.
    */
   readonly of?: 'centre' | 'extent';
+  /**
+   * Samples only while the component has this attribute (`data-pending`, say),
+   * with `frames` as a cap, so a check of a state that lasts a set time doesn't
+   * depend on the frame rate. CI's software renderers draw 10 to 15 fps.
+   */
+  readonly during?: string | null;
+  /** With `during`: skips frames for this long first, in ms. */
+  readonly skip?: number;
 }
 
 /**
@@ -40,10 +48,10 @@ export interface Measure {
 export async function trackJelly(
   root: Locator,
   frames: number,
-  { axis = 'x', solid = 128, press = null, of = 'centre' }: Measure = {},
+  { axis = 'x', solid = 128, press = null, of = 'centre', during = null, skip = 0 }: Measure = {},
 ): Promise<(number | null)[]> {
   const samples = await root.evaluate(
-    async (element, { count, down, cutoff, button, extent }) => {
+    async (element, { count, down, cutoff, button, extent, attribute, wait }) => {
       const canvas = element.querySelector('canvas');
       const context = canvas?.getContext('2d');
       if (!canvas || !context) {
@@ -79,24 +87,33 @@ export async function trackJelly(
           ? (last - first + 1) / scale
           : sum / weight / scale + (down ? canvas.offsetTop : canvas.offsetLeft);
       };
-      const sample = async (left: number): Promise<(number | null)[]> => {
-        if (left === 0) {
+      // Samples `left` more frames, from `start` (ms).
+      const sample = async (left: number, start: number): Promise<(number | null)[]> => {
+        if (left === 0 || (attribute !== null && !element.hasAttribute(attribute))) {
           return [];
         }
         const { promise, resolve } = Promise.withResolvers<number>();
         requestAnimationFrame(resolve);
-        await promise;
-        const here = centre();
-        const rest = await sample(left - 1);
-        return [here, ...rest];
+        const now = await promise;
+        const here = now - start < wait ? [] : [centre()];
+        const rest = await sample(left - 1, start);
+        return [...here, ...rest];
       };
       if (button instanceof HTMLElement) {
         button.click();
       }
-      const path = await sample(count);
+      const path = await sample(count, performance.now());
       return path;
     },
-    { count: frames, down: axis === 'y', cutoff: solid, button: press, extent: of === 'extent' },
+    {
+      count: frames,
+      down: axis === 'y',
+      cutoff: solid,
+      button: press,
+      extent: of === 'extent',
+      attribute: during,
+      wait: during === null ? 0 : skip,
+    },
   );
   return samples;
 }

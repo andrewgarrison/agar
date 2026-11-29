@@ -62,9 +62,14 @@ async function restLitFromCorner(page: Page, root: Locator): Promise<number> {
  * moves the edges by under a pixel, so measure the centre, which counts every
  * pixel (`settledJelly` calls under 0.05 px still).
  */
+/**
+ * How far the jelly moves while the button is pending, after the press has had
+ * a moment to let go. It samples by time, not frame count: the demo's action
+ * lasts 1.5 s, which CI's software renderers fill with as few as 15 frames.
+ */
 async function breathing(root: Locator): Promise<number> {
-  await trackJelly(root, 20, HEIGHT);
-  const path = await trackJelly(root, 60, { axis: 'y', solid: GLASS });
+  const path = await trackJelly(root, 600, { axis: 'y', solid: GLASS, during: 'data-pending', skip: 300 });
+  expect(path.length).toBeGreaterThan(2);
   return highest(path) - lowest(path);
 }
 
