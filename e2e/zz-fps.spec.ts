@@ -1,13 +1,16 @@
 // TEMP: measures frame rate on CI's WebKit with parts of the docs page turned off. To be removed.
 import { expect, test } from '@playwright/test';
 
+const BLUR = '.site-header{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}';
 const VARIANTS: Record<string, string> = {
   baseline: '',
-  noHeaderBlur: '.site-header{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}',
-  noSticky: '.site-header,.sidebar,.doc-aside{position:static!important}',
+  noBlur: BLUR,
+  noBlurStaticHeader: `${BLUR}.site-header{position:static!important}`,
+  noBlurStaticSide: `${BLUR}.sidebar,.doc-aside{position:static!important}`,
+  noBlurStaticAll: `${BLUR}.site-header,.sidebar,.doc-aside{position:static!important}`,
+  noBlurHeaderLayer: `${BLUR}.site-header,.sidebar,.doc-aside{will-change:transform}`,
+  canvasLayer: '.agar-jelly-canvas{will-change:transform}',
   noChrome: '.site-header,.sidebar,.doc-aside{display:none!important}',
-  noProse: '.prose > :not(.preview),.pager{display:none!important}',
-  bare: '.site-header,.sidebar,.doc-aside,.prose > :not(.preview),.pager,.doc-header{display:none!important}',
 };
 
 for (const [name, css] of Object.entries(VARIANTS)) {
