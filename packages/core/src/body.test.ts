@@ -90,19 +90,12 @@ describe('placing a body', () => {
     expect(body.ready).toBe(false);
   });
 
-  it('stays awake until its first step, so it gets drawn', () => {
-    expect.assertions(3);
+  // Before its first step: that can come a whole frame later, and on a slow
+  // device a popover's drop would never be drawn.
+  it('fills the rectangle it is placed on, ready to draw at once', () => {
+    expect.assertions(2);
     const body = placed();
-    expect(body.isAsleep()).toBe(false);
-    body.step(STEP);
     expect(body.ready).toBe(true);
-    expect(body.isAsleep()).toBe(true);
-  });
-
-  it('fills the rectangle it is placed on', () => {
-    expect.assertions(1);
-    const body = placed();
-    body.step(STEP);
     const box = bounds(body);
     expect([box.left, box.right, box.top, box.bottom].map((edge) => Math.round(edge * 10) / 10)).toStrictEqual([
       HOME.left,

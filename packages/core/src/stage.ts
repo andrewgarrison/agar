@@ -93,8 +93,20 @@ export class JellySurface {
     });
     // Setting the size clears the canvas. A ResizeObserver runs after the
     // frame's draw and before its paint, so draw again now, or a container
-    // that resizes every frame (a button's label growing) paints blank. The
-    // physics doesn't count the time it takes.
+    // that resizes every frame (a button's label growing) paints blank.
+    this.drawNow();
+    this.wake();
+  }
+
+  /**
+   * Draws every placed body where it is now, without waiting for the next
+   * frame, and wakes the surface. Call it after placing a body somewhere
+   * new (a popover's drop on its trigger): the loop's next tick first steps
+   * the time since its last frame, which on a slow device is long enough
+   * that the starting shape would never be seen. The physics doesn't count
+   * the time the drawing takes.
+   */
+  public drawNow(): void {
     if (this.items.some(({ body }) => body.ready)) {
       getLoop().untimed(() => {
         this.draw(0);

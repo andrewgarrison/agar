@@ -189,7 +189,10 @@ function grow(jelly: Jelly, content: HTMLElement, trigger: HTMLElement | null): 
   } else {
     dripFrom(jelly, at, panel);
   }
-  jelly.surface.wake();
+  // Show the drop in this frame. Left to the loop, its first tick would
+  // step a whole frame first, and on a slow device (CI's software WebKit,
+  // at about 5 fps) the jelly was most of the way out before it was drawn.
+  jelly.surface.drawNow();
 }
 
 // Pulls back up into the trigger, the neck forming again as it nears, until

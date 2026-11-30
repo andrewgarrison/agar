@@ -66,6 +66,14 @@ export class SurfaceRing {
     this.hasGoal = false;
   }
 
+  /** Writes the ring's points (x and y interleaved) into `out` without stepping. */
+  public pose(out: Float32Array): void {
+    for (const [index, particle] of this.particles.entries()) {
+      out[index * 2] = particle.x;
+      out[index * 2 + 1] = particle.y;
+    }
+  }
+
   public isStill(): boolean {
     return this.particles.every(
       (particle) => Math.abs(particle.velocityX) <= STILL_VELOCITY && Math.abs(particle.velocityY) <= STILL_VELOCITY,
