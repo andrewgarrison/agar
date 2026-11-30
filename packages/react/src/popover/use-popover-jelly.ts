@@ -240,6 +240,7 @@ function useFollowOpen(refs: PopoverJellyRefs, jellyRef: RefObject<Jelly | null>
       }
       if (open) {
         frameRef.current = requestAnimationFrame(() => {
+          frameRef.current = 0;
           grow(jelly, content, refs.trigger.current);
         });
       } else {
@@ -268,7 +269,10 @@ export function usePopoverJelly(refs: PopoverJellyRefs): void {
     // The panel's size settles after it opens (fonts, content), so follow it.
     // A popover that's open from the start just appears.
     onLayout: (jelly, content) => {
-      if (!isOpen(content) || content.clientWidth === 0) {
+      // While a grow is waiting for its frame, leave the body alone: placed
+      // on the panel now, a loop that's already running (another jelly still
+      // moving) would draw it there for a frame before it drips out.
+      if (!isOpen(content) || content.clientWidth === 0 || frameRef.current !== 0) {
         return;
       }
       if (jelly.body.rest === null) {

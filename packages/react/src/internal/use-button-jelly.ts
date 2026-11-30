@@ -78,16 +78,29 @@ function isPressKey(event: Key): boolean {
   return event.key === ' ' || event.key === 'Enter';
 }
 
-// The jelly fills the button's padding box. A label that grows or shrinks
-// (pending content swapping in) springs it to the new width, so it wobbles
-// out with the label. Anything else places it there at once: the first
-// layout, a new height, and a button hidden (0 wide) or shown again, which
+// How long after a pending change the button's width still springs, in ms:
+// the swap's own spring (600ms in styles.css), and a little more.
+const SWAP_MS = 800;
+// When each button last went pending, or stopped.
+const swappedAt = new WeakMap<HTMLElement, number>();
+
+// True while pending content is swapping in or out, so the label's width is
+// changing because of it.
+function isSwapping(root: HTMLElement): boolean {
+  const at = swappedAt.get(root);
+  return at !== undefined && performance.now() - at < SWAP_MS;
+}
+
+// The jelly fills the button's padding box. While pending content swaps in
+// or out, it springs to each new width, so it wobbles out with the label.
+// Anything else places it there at once: the first layout, a font that loads
+// late, a new height, and a button hidden (0 wide) or shown again, which
 // would otherwise grow out of a sliver.
 function layoutButton(jelly: Jelly, root: HTMLElement): void {
   const box = { left: 0, top: 0, right: root.clientWidth, bottom: root.clientHeight };
   const { rest } = jelly.body;
   const widthOnly = rest !== null && rest.bottom === box.bottom && rest.right > 0 && box.right > 0;
-  if (widthOnly) {
+  if (widthOnly && isSwapping(root)) {
     jelly.body.morphTo(box);
   } else {
     jelly.body.place(box);
@@ -127,6 +140,7 @@ function unhover(jellyRef: RefObject<Jelly | null>): void {
 
 function observePending(root: HTMLElement, onChange: (pending: boolean) => void): () => void {
   const observer = new MutationObserver(() => {
+    swappedAt.set(root, performance.now());
     onChange(root.dataset.pending !== undefined);
   });
   observer.observe(root, { attributes: true, attributeFilter: ['data-pending'] });
