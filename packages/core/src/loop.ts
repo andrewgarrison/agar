@@ -43,6 +43,18 @@ export class Loop {
     });
   }
 
+  /**
+   * Runs drawing done outside a frame (a redraw after a resize) without the
+   * next frame simulating the time it took. On a software renderer a panel's
+   * redraw can take a tenth of a second, and a popover opening would jump
+   * most of the way out of its trigger in its first frame.
+   */
+  public untimed(work: () => void): void {
+    const started = performance.now();
+    work();
+    this.last += performance.now() - started;
+  }
+
   /** Starts the loop if it isn't running. A hidden tab waits until it's visible. */
   public wake(): void {
     if (this.frameId !== 0 || document.visibilityState === 'hidden') {

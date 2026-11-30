@@ -10,8 +10,10 @@ import { useJelly } from '#internal/use-jelly';
 // Room past the button for the squish's bulge and the shadow below it.
 const MARGIN = 16;
 const MAIN_BUTTON = 0;
-// Idle waves while a press's Promise runs, in px. Reduced motion turns them off.
-const PENDING_BREATHE = 2;
+// Idle waves while a press's Promise runs, in px. Reduced motion turns them
+// off. Gentle (decided Nov 2026): at 2px a wide pending button rippled into
+// a lumpy peanut; this reads as calm breathing.
+const PENDING_BREATHE = 1.2;
 
 // Glass at a glance, gelatin to the touch: a press sinks in deep and slow,
 // and letting go sets off a soft, low wobble that takes about a second to
@@ -76,9 +78,33 @@ function isPressKey(event: Key): boolean {
   return event.key === ' ' || event.key === 'Enter';
 }
 
-// The jelly fills the button's padding box.
+// How long after a pending change the button's width still springs, in ms:
+// the swap's own spring (600ms in styles.css), and a little more.
+const SWAP_MS = 800;
+// When each button last went pending, or stopped.
+const swappedAt = new WeakMap<HTMLElement, number>();
+
+// True while pending content is swapping in or out, so the label's width is
+// changing because of it.
+function isSwapping(root: HTMLElement): boolean {
+  const at = swappedAt.get(root);
+  return at !== undefined && performance.now() - at < SWAP_MS;
+}
+
+// The jelly fills the button's padding box. While pending content swaps in
+// or out, it springs to each new width, so it wobbles out with the label.
+// Anything else places it there at once: the first layout, a font that loads
+// late, a new height, and a button hidden (0 wide) or shown again, which
+// would otherwise grow out of a sliver.
 function layoutButton(jelly: Jelly, root: HTMLElement): void {
-  jelly.body.place({ left: 0, top: 0, right: root.clientWidth, bottom: root.clientHeight });
+  const box = { left: 0, top: 0, right: root.clientWidth, bottom: root.clientHeight };
+  const { rest } = jelly.body;
+  const widthOnly = rest !== null && rest.bottom === box.bottom && rest.right > 0 && box.right > 0;
+  if (widthOnly && isSwapping(root)) {
+    jelly.body.morphTo(box);
+  } else {
+    jelly.body.place(box);
+  }
 }
 
 function squish(jellyRef: RefObject<Jelly | null>, root: HTMLElement): void {
@@ -114,6 +140,7 @@ function unhover(jellyRef: RefObject<Jelly | null>): void {
 
 function observePending(root: HTMLElement, onChange: (pending: boolean) => void): () => void {
   const observer = new MutationObserver(() => {
+    swappedAt.set(root, performance.now());
     onChange(root.dataset.pending !== undefined);
   });
   observer.observe(root, { attributes: true, attributeFilter: ['data-pending'] });

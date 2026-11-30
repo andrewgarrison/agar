@@ -44,7 +44,7 @@ export class JellyBody {
   public readonly pts: Float32Array = new Float32Array(RING * 2);
   /** Overall opacity, 0 to 1. Use `fadeTo` to change it smoothly. */
   public opacity = 1;
-  /** False until the first step. */
+  /** False until the first `place`. */
   public ready = false;
   /**
    * A box the body melts into and isn't drawn inside: the trigger a
@@ -93,6 +93,7 @@ export class JellyBody {
     this.edges.jumpTo(rect);
     this.restWidth = rect.right - rect.left;
     this.ring.reset();
+    this.pose();
   }
 
   /** A press on another target: the leading edge tugs toward it. */
@@ -153,10 +154,7 @@ export class JellyBody {
     this.pointer = point;
   }
 
-  /**
-   * True when nothing is moving and nothing will move on its own. A placed
-   * body stays awake until its first step, since it can't be drawn before then.
-   */
+  /** True when nothing is moving and nothing will move on its own. */
   public isAsleep(): boolean {
     if (this.home === null) {
       return true;
@@ -188,6 +186,19 @@ export class JellyBody {
     this.shape(box);
     const frame = { params, motion: reducedMotion ? 0 : 1, centerX: (box.left + box.right) / 2, dt };
     this.ring.step({ ...frame, halfWidth: (box.right - box.left) / 2 }, this.pts);
+    this.ready = true;
+  }
+
+  // Lays the ring on the goal shape where the edges are now, without a step,
+  // so a body can be drawn where it was just placed. Left to its first step,
+  // that step came a whole frame later: on a slow device (CI's software
+  // WebKit, at about 5 fps) a popover's drop was never drawn, and its first
+  // drawn frame was most of the way to the panel. The next step goes on
+  // exactly as it would have: the ring has no goal velocity yet either way.
+  private pose(): void {
+    const { edges, params, restWidth, reducedMotion } = this;
+    this.shape(goalBox({ edges, params, restWidth, reducedMotion }));
+    this.ring.pose(this.pts);
     this.ready = true;
   }
 

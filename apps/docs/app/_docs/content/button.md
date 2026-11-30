@@ -20,7 +20,7 @@ The button's content is its name. It's jelly glass: it frosts what's behind it, 
 
 ### Pending actions
 
-Return a Promise from `onClick` to keep the button pending until it settles. It ignores presses meanwhile, so nothing runs twice. Mark content `data-show="pending"` or `"idle"` to show it in one state only.
+Return a Promise from `onClick` to keep the button pending until it settles. It ignores presses meanwhile, so nothing runs twice. Mark content `data-show="pending"` or `"idle"` to show it in one state only. When the state changes, that content swells in on a gelatin spring while the label opens to make room, and the jelly wobbles out to the new width. Leaving content shrinks away. Put it directly inside the button: content nested deeper just appears and disappears.
 
 ```tsx
 <Button onClick={async () => save()} pendingAnnouncement="Saving">

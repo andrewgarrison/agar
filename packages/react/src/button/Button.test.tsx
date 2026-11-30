@@ -1,6 +1,7 @@
 import { surfaceCount } from '@agar/core';
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import type { JSX } from 'react';
 import { createRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -32,6 +33,28 @@ function withCanvas(): void {
 
 function withoutCanvas(): void {
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+}
+
+function isRectList(value: unknown): value is DOMRectList {
+  return typeof value === 'object' && value !== null && Reflect.get(value, 'length') === 1;
+}
+
+// What a rendered element's `getClientRects()` returns: one box.
+function renderedRects(): DOMRectList {
+  const rects: unknown = Object.assign([new DOMRect(0, 0, 80, 40)], { item: () => null });
+  if (!isRectList(rects)) {
+    throw new TypeError('expected a rect list');
+  }
+  return rects;
+}
+
+function PendingSave(): JSX.Element {
+  return (
+    <Button>
+      <span data-show="pending" data-testid="spinner" aria-hidden="true" />
+      Save
+    </Button>
+  );
 }
 
 function formIn(element: HTMLElement): HTMLFormElement {
@@ -186,5 +209,27 @@ describe('Button jelly', () => {
     expect(surfaceCount()).toBe(1);
     unmount();
     expect(surfaceCount()).toBe(0);
+  });
+
+  it('measures its pending content so it can morph in, even without a canvas', () => {
+    expect.assertions(3);
+    withoutCanvas();
+    // Nothing is laid out in jsdom, so say the button is rendered.
+    vi.spyOn(HTMLElement.prototype, 'getClientRects').mockReturnValue(renderedRects());
+    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(12);
+    const { unmount } = render(<PendingSave />);
+    const button = screen.getByRole('button', { name: 'Save' });
+    expect(button).toHaveAttribute('data-swap');
+    expect(screen.getByTestId('spinner').style.getPropertyValue('--agar-show-width')).toBe('12px');
+    unmount();
+    expect(button).not.toHaveAttribute('data-swap');
+  });
+
+  it('hides its pending content outright until it is rendered', () => {
+    expect.assertions(2);
+    withoutCanvas();
+    render(<PendingSave />);
+    expect(screen.getByRole('button', { name: 'Save' })).not.toHaveAttribute('data-swap');
+    expect(screen.getByTestId('spinner').style.getPropertyValue('--agar-show-width')).toBe('');
   });
 });

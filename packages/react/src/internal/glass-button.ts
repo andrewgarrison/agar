@@ -3,6 +3,7 @@ import type { Ref, RefCallback } from 'react';
 import { useMergedRef } from '#internal/refs';
 import type { ButtonHandlers, ButtonJellyRefs, ComposedButtonHandlers } from '#internal/use-button-jelly';
 import { useButtonJelly } from '#internal/use-button-jelly';
+import { useSwap } from '#internal/use-swap';
 
 export interface GlassButton {
   /** The root's ref: the component's own and the consumer's. */
@@ -24,6 +25,7 @@ export function useGlassButton(
   handlers: ButtonHandlers,
 ): GlassButton {
   const composed = useButtonJelly(refs, handlers);
+  useSwap(refs.root);
   const ref = useMergedRef(refs.root, outerRef);
   return { ref, handlers: composed };
 }

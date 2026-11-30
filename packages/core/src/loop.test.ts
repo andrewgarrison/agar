@@ -29,6 +29,10 @@ function recorder(onTick: () => void = (): void => undefined): Recorder {
   };
 }
 
+function total(steps: readonly number[]): number {
+  return steps.reduce((sum, each) => sum + each, 0);
+}
+
 function start(loop: Loop, surface: Recorder): void {
   loop.surfaces.add(surface);
   loop.wake();
@@ -68,6 +72,23 @@ describe(Loop, () => {
     // The next frame comes 25ms after the warm-up ended: it steps 25ms, not 175.
     page.frameAt(25 + WARM_UP_MS + 25);
     expect(surface.steps[1]).toBe(Math.round(0.025 / STEP));
+  });
+
+  it('leaves drawing done between frames out of the physics', () => {
+    expect.assertions(1);
+    const page = fakePage();
+    const loop = new Loop();
+    const surface = recorder();
+    start(loop, surface);
+    page.frameAt(16);
+    // A redraw after a resize, 4ms after that frame, takes 100ms.
+    page.setNow(16 + 4);
+    loop.untimed(() => {
+      page.setNow(16 + 4 + 100);
+    });
+    page.frameAt(16 + 4 + 100 + 20);
+    // The two frames step the 40ms outside the redraw, not 140.
+    expect(total(surface.steps)).toBe(Math.floor(0.04 / STEP));
   });
 
   it('never counts backwards when a frame began before the wake', () => {
