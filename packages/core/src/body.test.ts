@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import type { BodyOptions } from './body';
 import { JellyBody } from './body';
 import type { Rect } from './geometry';
-import { RING, ROUND, STEP } from './params';
+import { RING, STEP } from './params';
 
 const HOME: Rect = { left: 0, right: 60, top: 0, bottom: 30 };
 const AWAY: Rect = { left: 200, right: 260, top: 0, bottom: 30 };
@@ -17,7 +17,7 @@ function simulate(body: JellyBody, seconds: number, each?: () => void): void {
   }
 }
 
-// The ring's bounding box, grown back out by ROUND (the renderer's rounding).
+// The ring's bounding box, grown back out by the body's rounding, as the renderer draws it.
 function bounds(body: JellyBody): Rect {
   const xs: number[] = [];
   const ys: number[] = [];
@@ -26,10 +26,10 @@ function bounds(body: JellyBody): Rect {
     ys.push(body.pts[index * 2 + 1] ?? Number.NaN);
   }
   return {
-    left: Math.min(...xs) - ROUND,
-    right: Math.max(...xs) + ROUND,
-    top: Math.min(...ys) - ROUND,
-    bottom: Math.max(...ys) + ROUND,
+    left: Math.min(...xs) - body.round,
+    right: Math.max(...xs) + body.round,
+    top: Math.min(...ys) - body.round,
+    bottom: Math.max(...ys) + body.round,
   };
 }
 

@@ -43,6 +43,12 @@ describe(outlinePath, () => {
     expect(new Set(distances(path))).toStrictEqual(new Set([30]));
   });
 
+  it('rounds by a body’s own rounding when given one', () => {
+    expect.assertions(1);
+    const path = outlinePath(circle(20), 0, 4);
+    expect(new Set(distances(path))).toStrictEqual(new Set([24]));
+  });
+
   it('pulls the outline in by the inset', () => {
     expect.assertions(1);
     const path = outlinePath(circle(20), 2);

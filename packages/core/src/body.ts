@@ -16,12 +16,18 @@ import { breathe, goalBox, reach, traceGoal } from './goal-shape';
 import { prefersReducedMotion } from './motion';
 import { Neck } from './neck';
 import type { JellyParams } from './params';
-import { DEFAULT_PARAMS, RING } from './params';
+import { DEFAULT_PARAMS, RING, ROUND } from './params';
 import { SurfaceRing } from './surface-ring';
 
 export interface BodyOptions {
   /** Corner radius in px. Leave it out for a pill (fully round ends). */
   radius?: number;
+  /**
+   * How far the renderer rounds the ring out, in px: the jelly's soft edge
+   * and bevel. Defaults to `ROUND` (10). A body is never drawn smaller than a
+   * circle twice this across, so small controls pass less.
+   */
+  round?: number;
   params?: Partial<JellyParams>;
   /** Defaults to the user's `prefers-reduced-motion` setting. */
   reducedMotion?: boolean;
@@ -51,6 +57,8 @@ export class JellyBody {
    * popover grows out of (neck.ts). Unattached, it does nothing.
    */
   public readonly neck: Neck;
+  /** How far the renderer rounds the ring out, in px (`BodyOptions.round`). */
+  public readonly round: number;
 
   private readonly radius: number | undefined;
   private readonly reducedMotion: boolean;
@@ -67,6 +75,7 @@ export class JellyBody {
   public constructor(options: BodyOptions = {}) {
     this.params = { ...DEFAULT_PARAMS, ...options.params };
     this.radius = options.radius;
+    this.round = options.round ?? ROUND;
     this.reducedMotion = options.reducedMotion ?? prefersReducedMotion();
     this.edges = new Edges(this.params, this.reducedMotion);
     this.neck = new Neck(this.reducedMotion);
@@ -181,8 +190,8 @@ export class JellyBody {
       return;
     }
     this.move(this.home, dt);
-    const { edges, params, restWidth, reducedMotion } = this;
-    const box = goalBox({ edges, params, restWidth, reducedMotion });
+    const { edges, params, restWidth, reducedMotion, round } = this;
+    const box = goalBox({ edges, params, restWidth, reducedMotion, round });
     this.shape(box);
     const frame = { params, motion: reducedMotion ? 0 : 1, centerX: (box.left + box.right) / 2, dt };
     this.ring.step({ ...frame, halfWidth: (box.right - box.left) / 2 }, this.pts);
@@ -196,8 +205,8 @@ export class JellyBody {
   // drawn frame was most of the way to the panel. The next step goes on
   // exactly as it would have: the ring has no goal velocity yet either way.
   private pose(): void {
-    const { edges, params, restWidth, reducedMotion } = this;
-    this.shape(goalBox({ edges, params, restWidth, reducedMotion }));
+    const { edges, params, restWidth, reducedMotion, round } = this;
+    this.shape(goalBox({ edges, params, restWidth, reducedMotion, round }));
     this.ring.pose(this.pts);
     this.ready = true;
   }
@@ -229,7 +238,7 @@ export class JellyBody {
 
   private shape(box: GoalBox): void {
     const { goals } = this.ring;
-    traceGoal(box, this.radius, goals);
+    traceGoal(box, { radius: this.radius, round: this.round }, goals);
     breathe(goals, this.reducedMotion ? 0 : this.params.breathe, this.time);
     if (this.pointer !== null && this.hover > AWAKE) {
       reach(goals, { pointer: this.pointer, strength: this.hover, params: this.params });
