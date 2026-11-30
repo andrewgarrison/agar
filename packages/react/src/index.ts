@@ -2,6 +2,19 @@
 // points (`@agar/react/switch`) in apps; both tree-shake.
 export { Button, type ButtonProps } from './button';
 export {
+  Checkbox,
+  CheckboxGroup,
+  CheckboxIndicator,
+  type CheckboxChangeDetails,
+  type CheckboxChangeReason,
+  type CheckboxCheckedState,
+  type CheckboxGroupChangeDetails,
+  type CheckboxGroupChangeReason,
+  type CheckboxGroupProps,
+  type CheckboxIndicatorProps,
+  type CheckboxProps,
+} from './checkbox';
+export {
   Popover,
   PopoverClose,
   PopoverContent,

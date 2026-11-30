@@ -48,7 +48,17 @@ test.describe('docs for agents', () => {
     expect(response.headers()['content-type']).toContain('text/plain');
     const text = await response.text();
     expect(text).toMatch(/^# Agar\n/u);
-    for (const slug of ['index', 'installation', 'theming', 'agents', 'button', 'popover', 'switch', 'tabs']) {
+    for (const slug of [
+      'index',
+      'installation',
+      'theming',
+      'agents',
+      'button',
+      'checkbox',
+      'popover',
+      'switch',
+      'tabs',
+    ]) {
       expect(text).toContain(`(${baseURL}/${slug}.md)`);
     }
   });

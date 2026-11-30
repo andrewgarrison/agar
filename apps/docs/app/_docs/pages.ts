@@ -53,6 +53,12 @@ export const PAGES: readonly DocPage[] = [
     group: 'Components',
   },
   {
+    slug: 'checkbox',
+    title: 'Checkbox',
+    description: 'Check or uncheck a choice, alone or in a group, with a drop of jelly that pops in to fill the box.',
+    group: 'Components',
+  },
+  {
     slug: 'popover',
     title: 'Popover',
     description: 'Keep a small task beside the thing it belongs to, in a panel that grows out of its trigger.',
