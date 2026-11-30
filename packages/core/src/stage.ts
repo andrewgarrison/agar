@@ -91,6 +91,12 @@ export class JellySurface {
       left: `${-margin}px`,
       top: `${-margin}px`,
     });
+    // Setting the size clears the canvas. A ResizeObserver runs after the
+    // frame's draw and before its paint, so draw again now, or a container
+    // that resizes every frame (a button's label growing) paints blank.
+    if (this.items.some(({ body }) => body.ready)) {
+      this.draw(0);
+    }
     this.wake();
   }
 
@@ -127,19 +133,7 @@ export class JellySurface {
         body.step(STEP);
       }
     }
-    const target: DrawTarget = {
-      ctx: this.ctx,
-      width: this.canvas.width,
-      height: this.canvas.height,
-      dpr: this.dpr,
-      origin: { x: -this.margin, y: -this.margin },
-    };
-    const turning = this.unfollow !== null && this.turnLight(steps * STEP);
-    if (this.unfollow !== null) {
-      target.light = this.cursorLight();
-    }
-    drawSurface(target, this.items);
-    this.onDraw?.();
+    const turning = this.draw(steps * STEP);
     this.awake = turning || this.items.some(({ body }) => !body.isAsleep());
   }
 
@@ -149,6 +143,25 @@ export class JellySurface {
     this.unfollow?.();
     this.unfollow = null;
     this.items = [];
+  }
+
+  // Draws every body where it is, turning the rim light by `seconds`. True
+  // while the light is still turning.
+  private draw(seconds: number): boolean {
+    const target: DrawTarget = {
+      ctx: this.ctx,
+      width: this.canvas.width,
+      height: this.canvas.height,
+      dpr: this.dpr,
+      origin: { x: -this.margin, y: -this.margin },
+    };
+    const turning = this.unfollow !== null && this.turnLight(seconds);
+    if (this.unfollow !== null) {
+      target.light = this.cursorLight();
+    }
+    drawSurface(target, this.items);
+    this.onDraw?.();
+    return turning;
   }
 
   // Lens bodies light their rim toward the cursor: follow it while there are any.

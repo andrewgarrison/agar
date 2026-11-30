@@ -10,8 +10,10 @@ import { useJelly } from '#internal/use-jelly';
 // Room past the button for the squish's bulge and the shadow below it.
 const MARGIN = 16;
 const MAIN_BUTTON = 0;
-// Idle waves while a press's Promise runs, in px. Reduced motion turns them off.
-const PENDING_BREATHE = 2;
+// Idle waves while a press's Promise runs, in px. Reduced motion turns them
+// off. Gentle (decided Nov 2026): at 2px a wide pending button rippled into
+// a lumpy peanut; this reads as calm breathing.
+const PENDING_BREATHE = 1.2;
 
 // Glass at a glance, gelatin to the touch: a press sinks in deep and slow,
 // and letting go sets off a soft, low wobble that takes about a second to
@@ -76,9 +78,20 @@ function isPressKey(event: Key): boolean {
   return event.key === ' ' || event.key === 'Enter';
 }
 
-// The jelly fills the button's padding box.
+// The jelly fills the button's padding box. A label that grows or shrinks
+// (pending content swapping in) springs it to the new width, so it wobbles
+// out with the label. Anything else places it there at once: the first
+// layout, a new height, and a button hidden (0 wide) or shown again, which
+// would otherwise grow out of a sliver.
 function layoutButton(jelly: Jelly, root: HTMLElement): void {
-  jelly.body.place({ left: 0, top: 0, right: root.clientWidth, bottom: root.clientHeight });
+  const box = { left: 0, top: 0, right: root.clientWidth, bottom: root.clientHeight };
+  const { rest } = jelly.body;
+  const widthOnly = rest !== null && rest.bottom === box.bottom && rest.right > 0 && box.right > 0;
+  if (widthOnly) {
+    jelly.body.morphTo(box);
+  } else {
+    jelly.body.place(box);
+  }
 }
 
 function squish(jellyRef: RefObject<Jelly | null>, root: HTMLElement): void {

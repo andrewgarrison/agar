@@ -23,7 +23,7 @@
     "path": "packages/react/dist/button/index.js",
     "import": "{ Button }",
     "ignore": ["react", "react-dom", "@ui-sdk/react", "@ui-sdk/core"],
-    "limit": "13.4 kB"
+    "limit": "13.5 kB"
   },
   {
     "name": "@agar/react/button (without @agar/core)",
@@ -44,7 +44,7 @@
     "path": "packages/react/dist/popover/index.js",
     "import": "{ Popover, PopoverTrigger, PopoverContent, PopoverTitle, PopoverDescription, PopoverClose }",
     "ignore": ["react", "react-dom", "@ui-sdk/react", "@ui-sdk/core", "@agar/core"],
-    "limit": "3.2 kB"
+    "limit": "3.3 kB"
   },
   {
     "name": "@agar/react/switch",

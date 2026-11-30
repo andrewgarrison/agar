@@ -153,13 +153,86 @@
     z-index: 1;
     display: inline-flex;
     align-items: center;
-    gap: 0.5em;
+    gap: var(--agar-button-gap);
   }
 
-  /* Content shown only while idle, or only while pending. */
-  .agar-button:not([data-pending]) [data-show='pending'],
-  .agar-button[data-pending] [data-show='idle'] {
+  .agar-button {
+    --agar-button-gap: 0.5em;
+    /* A gelatin spring (damping 0.6, about 9% overshoot) for content
+       popping in; it tucks away on a quick ease-in. */
+    --agar-button-swap-in: 600ms
+      linear(
+        0,
+        0.045,
+        0.155,
+        0.302,
+        0.46,
+        0.614,
+        0.751,
+        0.865,
+        0.954,
+        1.019,
+        1.062,
+        1.085,
+        1.094,
+        1.093,
+        1.084,
+        1.07,
+        1.056,
+        1.041,
+        1.027,
+        1.016,
+        1.007,
+        1,
+        0.995,
+        0.992,
+        1
+      );
+    --agar-button-swap-out: 220ms cubic-bezier(0.5, 0, 0.75, 0);
+  }
+
+  /* Content shown only while idle, or only while pending. Until the button
+     has measured it (and for content nested deeper than the label's own
+     items), it just hides. */
+  .agar-button:not([data-swap], [data-pending]) [data-show='pending'],
+  .agar-button[data-pending]:not([data-swap]) [data-show='idle'],
+  .agar-button[data-swap]:not([data-pending]) .agar-button-label * [data-show='pending'],
+  .agar-button[data-swap][data-pending] .agar-button-label * [data-show='idle'] {
     display: none;
+  }
+
+  /* Measured: it morphs. Coming in, it swells from a point, past its size
+     and back, as the label springs open to make room. Going out, it shrinks
+     away as the room closes, then leaves the accessibility tree. The jelly
+     follows the button's width, so it wobbles out and back in with it. */
+  .agar-button[data-swap] .agar-button-label > [data-show] {
+    flex: none;
+    transition:
+      margin-inline-end var(--agar-button-swap-in),
+      scale var(--agar-button-swap-in),
+      opacity 160ms ease-out,
+      visibility 0s;
+  }
+
+  .agar-button[data-swap]:not([data-pending]) .agar-button-label > [data-show='pending'],
+  .agar-button[data-swap][data-pending] .agar-button-label > [data-show='idle'] {
+    margin-inline-end: calc(-1 * (var(--agar-show-width, 0px) + var(--agar-button-gap)));
+    visibility: hidden;
+    opacity: 0;
+    scale: 0;
+    transition:
+      margin-inline-end var(--agar-button-swap-out),
+      scale var(--agar-button-swap-out),
+      opacity var(--agar-button-swap-out),
+      visibility 0s 220ms;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .agar-button[data-swap] .agar-button-label > [data-show],
+    .agar-button[data-swap]:not([data-pending]) .agar-button-label > [data-show='pending'],
+    .agar-button[data-swap][data-pending] .agar-button-label > [data-show='idle'] {
+      transition: none;
+    }
   }
 
   @media (forced-colors: active) {
