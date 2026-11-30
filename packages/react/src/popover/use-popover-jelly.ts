@@ -10,23 +10,51 @@ import { useJelly } from '#internal/use-jelly';
 // end) on the trigger beside it.
 const MARGIN = 72;
 const RADIUS = 20;
-// Opacity per second: it fades in as it grows, and out a little slower as it
-// shrinks, so it's still visible as it reaches the trigger.
+// Opacity per second, when there's no trigger to grow out of: it fades in
+// where the panel is, and out where it was.
 const FADE_IN = 16;
 const FADE_OUT = 9;
+// Pulled back into the trigger, it also fades a little, so if a slow device
+// hasn't finished by the time the stylesheet hides it, little is left to go.
+const FADE_INTO = 4;
+// Opening, the panel holds on to the trigger by a neck this long (seconds)
+// while it drips down and fills out, before the neck pinches and snaps.
+const NECK_HOLD = 0.32;
+// The drop it starts as: this share of the narrower of trigger and panel,
+// hanging this far (px) past the trigger's edge from this far inside it.
+const DROP_WIDTH = 0.6;
+const DROP_OUT = 4;
+const DROP_IN = 2;
+// Closing, it's pulled this far (px) inside the trigger: the renderer rounds
+// every outline out by ROUND (10px), so less would leave a lip showing.
+const TUCK = 26;
+const TUCK_DEPTH = 12;
+// Closing, the neck forms as it nears the trigger, then lets go once the
+// trigger has it, so it doesn't fill the trigger's edge.
+const NECK_CLOSE_HOLD = 0.12;
 
-// The spike's panel tuning: a looser stretch and softer edges than a thumb,
-// so the panel wobbles as it grows. No idle breathing, so it sleeps once it
-// settles.
+// The panel drips out slowly and wobbles as it lands, like a drop of jelly
+// filling out. No idle breathing, so it sleeps once it settles.
 const PANEL_PARAMS: Partial<JellyParams> = {
   breathe: 0,
   maxStretch: 20,
   maxDisp: 14,
-  vertK: 260,
-  vertZ: 0.55,
-  settleK: 300,
-  settleZ: 0.58,
+  vertK: 150,
+  vertZ: 0.6,
+  // The sides follow slower than the top and bottom: it drops clear of the
+  // trigger before it widens past it.
+  settleK: 70,
+  settleZ: 0.72,
 };
+// Closing pulls it back up into the trigger briskly and without a bounce:
+// the stylesheet hides the panel 360ms after the close.
+const CLOSE_SPRINGS = { vertK: 420, vertZ: 0.95, settleK: 420, settleZ: 0.95 } as const;
+const OPEN_SPRINGS = {
+  vertK: PANEL_PARAMS.vertK,
+  vertZ: PANEL_PARAMS.vertZ,
+  settleK: PANEL_PARAMS.settleK,
+  settleZ: PANEL_PARAMS.settleZ,
+} as const;
 
 export interface PopoverJellyRefs {
   readonly content: RefObject<HTMLDivElement | null>;
@@ -56,28 +84,128 @@ function triggerRect(content: HTMLElement, trigger: HTMLElement | null): Rect | 
   return { left: from.left - left, right: from.right - left, top: from.top - top, bottom: from.bottom - top };
 }
 
-// Grows out of the trigger into the panel. Without a trigger to grow from, it
-// fades in where the panel is.
+type Side = 'top' | 'bottom' | 'left' | 'right';
+
+// Which side of the trigger the panel is on.
+function sideOf(trigger: Rect, panel: Rect): Side {
+  const below = panel.top - trigger.bottom;
+  const above = trigger.top - panel.bottom;
+  const right = panel.left - trigger.right;
+  const left = trigger.left - panel.right;
+  const most = Math.max(below, above, right, left);
+  if (most === above) {
+    return 'top';
+  }
+  if (most === right) {
+    return 'right';
+  }
+  return most === left ? 'left' : 'bottom';
+}
+
+// How far a drop reaches past the trigger's edge (negative: it stays
+// inside), from how far within it.
+interface Reach {
+  readonly out: number;
+  readonly inside: number;
+}
+
+// Where a drop sits along the trigger's edge: narrower than either the
+// trigger or the panel, centred where they overlap, kept on the trigger.
+function span(trigger: readonly [number, number], panel: readonly [number, number]): [number, number] {
+  const [from, to] = trigger;
+  const middle = (Math.max(from, panel[0]) + Math.min(to, panel[1])) / 2;
+  const half = (Math.min(to - from, panel[1] - panel[0]) * DROP_WIDTH) / 2;
+  const centre = Math.min(Math.max(middle, from + half), to - half);
+  return [centre - half, centre + half];
+}
+
+// The drop's box on each side, from its span along the edge.
+const ON_SIDE: Record<Side, (trigger: Rect, along: [number, number], reach: Reach) => Rect> = {
+  top: (trigger, [start, end], { out, inside }) => ({
+    left: start,
+    right: end,
+    top: trigger.top - out,
+    bottom: trigger.top + inside,
+  }),
+  bottom: (trigger, [start, end], { out, inside }) => ({
+    left: start,
+    right: end,
+    top: trigger.bottom - inside,
+    bottom: trigger.bottom + out,
+  }),
+  left: (trigger, [start, end], { out, inside }) => ({
+    left: trigger.left - out,
+    right: trigger.left + inside,
+    top: start,
+    bottom: end,
+  }),
+  right: (trigger, [start, end], { out, inside }) => ({
+    left: trigger.right - inside,
+    right: trigger.right + out,
+    top: start,
+    bottom: end,
+  }),
+};
+
+// A drop on the trigger's edge, facing the panel.
+function drop(trigger: Rect, panel: Rect, reach: Reach): Rect {
+  const side = sideOf(trigger, panel);
+  const along =
+    side === 'top' || side === 'bottom'
+      ? span([trigger.left, trigger.right], [panel.left, panel.right])
+      : span([trigger.top, trigger.bottom], [panel.top, panel.bottom]);
+  return ON_SIDE[side](trigger, along, reach);
+}
+
+// Drips out of the trigger into the panel: a drop forms on the trigger's
+// edge (nothing is drawn inside the trigger, which draws its own glass),
+// falls and fills out into the panel while a wide neck holds on, then the
+// neck pinches and snaps.
+function dripFrom(jelly: Jelly, at: Rect, panel: Rect): void {
+  Object.assign(jelly.body.params, OPEN_SPRINGS);
+  jelly.body.neck.attachAtOnce(at, { holdFor: NECK_HOLD });
+  jelly.body.place(drop(at, panel, { out: DROP_OUT, inside: DROP_IN }));
+  jelly.body.opacity = 1;
+  jelly.body.fadeTo(1);
+  jelly.body.morphTo(panel);
+}
+
+// Without a trigger to grow from, it fades in where the panel is.
+function fadeIn(jelly: Jelly, panel: Rect): void {
+  jelly.body.neck.clear();
+  jelly.body.place(panel);
+  jelly.body.opacity = 0;
+  jelly.body.fadeTo(1, FADE_IN);
+}
+
 function grow(jelly: Jelly, content: HTMLElement, trigger: HTMLElement | null): void {
   // Read the colour fresh. It may have changed while the panel was closed,
   // and Firefox doesn't restyle an open popover when the theme changes.
   jelly.recolor();
-  const from = triggerRect(content, trigger) ?? panelRect(content);
-  jelly.body.place(from);
-  jelly.body.opacity = 0;
-  jelly.body.fadeTo(1, FADE_IN);
-  jelly.body.morphTo(panelRect(content));
+  const at = triggerRect(content, trigger);
+  const panel = panelRect(content);
+  if (at === null) {
+    fadeIn(jelly, panel);
+  } else {
+    dripFrom(jelly, at, panel);
+  }
   jelly.surface.wake();
 }
 
-// Shrinks back into the trigger and fades out. The stylesheet keeps the
-// closing panel on the page for as long as this takes.
+// Pulls back up into the trigger, the neck forming again as it nears, until
+// the trigger has swallowed it. Without a trigger, it fades out. The
+// stylesheet keeps the closing panel on the page for as long as this takes.
 function shrink(jelly: Jelly, content: HTMLElement, trigger: HTMLElement | null): void {
   const to = triggerRect(content, trigger);
-  if (to !== null && jelly.body.rest !== null) {
-    jelly.body.morphTo(to);
+  const from = jelly.body.rest;
+  if (to === null || from === null) {
+    jelly.body.fadeTo(0, FADE_OUT);
+  } else {
+    Object.assign(jelly.body.params, CLOSE_SPRINGS);
+    jelly.body.neck.attach(to, { holdFor: NECK_CLOSE_HOLD, keepMask: true });
+    jelly.body.fadeTo(0, FADE_INTO);
+    jelly.body.morphTo(drop(to, from, { out: TUCK_DEPTH - TUCK, inside: TUCK }));
   }
-  jelly.body.fadeTo(0, FADE_OUT);
   jelly.surface.wake();
 }
 

@@ -88,6 +88,9 @@ export class Edges {
   /** Every edge springs to `target` on its own. */
   public morphTo(target: Rect): void {
     this.settle();
+    // Read the top and bottom springs again, so a body can grow and shrink at different paces.
+    this.tune(this.top, this.params.vertK, this.params.vertZ);
+    this.tune(this.bottom, this.params.vertK, this.params.vertZ);
     this.aim(target);
   }
 

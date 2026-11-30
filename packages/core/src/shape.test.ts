@@ -28,6 +28,14 @@ function gaps(ring: readonly SurfacePoint[]): number[] {
   return pairs(ring).map(([previous, point]) => Math.hypot(point.x - previous.x, point.y - previous.y));
 }
 
+// How many points are on the top right corner's arc: right of the top
+// line's end and above the right line's start.
+function inTopRightCorner(rect: RoundedRect, ring: readonly SurfacePoint[]): number {
+  const right = rect.centerX + rect.halfWidth - rect.radius;
+  const top = rect.centerY - rect.halfHeight + rect.radius;
+  return ring.filter((point) => point.x > right).filter((point) => point.y < top).length;
+}
+
 const RECT: RoundedRect = { centerX: 50, centerY: 20, halfWidth: 40, halfHeight: 12, radius: 6 };
 
 describe(traceRoundedRect, () => {
@@ -77,6 +85,26 @@ describe(traceRoundedRect, () => {
     expect.assertions(1);
     const ring = points(56);
     traceRoundedRect(RECT, ring);
+    const spacing = gaps(ring);
+    expect(Math.max(...spacing) - Math.min(...spacing)).toBeLessThan(0.2);
+  });
+
+  it('keeps a share of the points for each corner when asked', () => {
+    expect.assertions(3);
+    const panel: RoundedRect = { centerX: 0, centerY: 0, halfWidth: 134, halfHeight: 119, radius: 10 };
+    const even = points(56);
+    const cornered = points(56);
+    traceRoundedRect(panel, even);
+    traceRoundedRect(panel, cornered, 6);
+    expect(inTopRightCorner(panel, even)).toBeLessThan(2);
+    expect(inTopRightCorner(panel, cornered)).toBeGreaterThanOrEqual(5);
+    expect(Math.max(...cornered.map((point) => Math.abs(distanceTo(panel, point))))).toBeLessThan(1e-9);
+  });
+
+  it('spaces the points evenly when the corners have their share anyway', () => {
+    expect.assertions(1);
+    const ring = points(56);
+    traceRoundedRect(RECT, ring, 2);
     const spacing = gaps(ring);
     expect(Math.max(...spacing) - Math.min(...spacing)).toBeLessThan(0.2);
   });

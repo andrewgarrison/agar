@@ -129,7 +129,7 @@ The root. It renders nothing itself.
 
 ### PopoverTrigger
 
-A `<button>` that opens and closes the popover.
+A `<button>` that opens and closes the popover. It is an Agar [button](/button): jelly glass that squishes when pressed, so it takes the button's `--agar-button-*` properties, and the panel grows out of it.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -172,7 +172,7 @@ The panel, a `<div>` with the `dialog` role. It renders the jelly, and stays mou
 | `--agar-popover-panel` | The plain panel's fill |
 | `--agar-popover-edge` | The plain panel's edge |
 | `--agar-popover-text`, `--agar-popover-muted` | The title's and description's colours |
-| `--agar-popover-trigger`, `--agar-popover-trigger-hover`, `--agar-popover-trigger-edge`, `--agar-popover-trigger-text` | The trigger |
+| `--agar-button-*` | The trigger, as for [Button](/button) |
 | `--agar-popover-close`, `--agar-popover-close-hover`, `--agar-popover-close-edge` | Close buttons |
-| `--agar-popover-focus` | The focus ring. Defaults to `--agar-focus` |
+| `--agar-popover-focus` | Close buttons' focus ring. Defaults to `--agar-focus` |
 | `--agar-jelly-tint`, `--agar-jelly-tint-bottom` | The jelly's and plain panel's colour |

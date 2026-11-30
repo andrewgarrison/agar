@@ -14,6 +14,7 @@ import { sameRect } from './geometry';
 import type { GoalBox } from './goal-shape';
 import { breathe, goalBox, reach, traceGoal } from './goal-shape';
 import { prefersReducedMotion } from './motion';
+import { Neck } from './neck';
 import type { JellyParams } from './params';
 import { DEFAULT_PARAMS, RING } from './params';
 import { SurfaceRing } from './surface-ring';
@@ -45,6 +46,11 @@ export class JellyBody {
   public opacity = 1;
   /** False until the first step. */
   public ready = false;
+  /**
+   * A box the body melts into and isn't drawn inside: the trigger a
+   * popover grows out of (neck.ts). Unattached, it does nothing.
+   */
+  public readonly neck: Neck;
 
   private readonly radius: number | undefined;
   private readonly reducedMotion: boolean;
@@ -63,6 +69,7 @@ export class JellyBody {
     this.radius = options.radius;
     this.reducedMotion = options.reducedMotion ?? prefersReducedMotion();
     this.edges = new Edges(this.params, this.reducedMotion);
+    this.neck = new Neck(this.reducedMotion);
   }
 
   /** The current top and bottom edges, for the tint gradient. */
@@ -158,13 +165,15 @@ export class JellyBody {
       return false;
     }
     const idle = this.reducedMotion || this.params.breathe === 0;
+    // A pointer resting on the body doesn't keep it awake once its lean has
+    // eased in: `setPointer` changes it, and the owner wakes the surface then.
     return (
       idle &&
-      this.pointer === null &&
-      this.hover <= AWAKE &&
+      Math.abs(this.hover - this.hoverGoal()) <= AWAKE &&
       Math.abs(this.opacity - this.opacityGoal) <= OPACITY_STILL &&
       this.edges.isStill() &&
-      this.ring.isStill()
+      this.ring.isStill() &&
+      this.neck.isStill()
     );
   }
 
@@ -173,8 +182,7 @@ export class JellyBody {
     if (this.home === null) {
       return;
     }
-    this.edges.step(dt, this.restWidth);
-    this.ease(this.home, dt);
+    this.move(this.home, dt);
     const { edges, params, restWidth, reducedMotion } = this;
     const box = goalBox({ edges, params, restWidth, reducedMotion });
     this.shape(box);
@@ -190,12 +198,22 @@ export class JellyBody {
     }
   }
 
+  // The edges, the neck, and everything that eases.
+  private move(home: Rect, dt: number): void {
+    this.edges.step(dt, this.restWidth);
+    this.neck.step(dt);
+    this.ease(home, dt);
+  }
+
   private ease(home: Rect, dt: number): void {
     this.time += dt;
     this.opacity = ease(this.opacity, this.opacityGoal, dt * this.fadeRate);
     this.restWidth = ease(this.restWidth, home.right - home.left, dt * REST_RATE);
-    const hoverGoal = this.pointer !== null && !this.reducedMotion ? 1 : 0;
-    this.hover = ease(this.hover, hoverGoal, dt * HOVER_RATE);
+    this.hover = ease(this.hover, this.hoverGoal(), dt * HOVER_RATE);
+  }
+
+  private hoverGoal(): number {
+    return this.pointer !== null && !this.reducedMotion ? 1 : 0;
   }
 
   private shape(box: GoalBox): void {
