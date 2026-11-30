@@ -93,9 +93,12 @@ export class JellySurface {
     });
     // Setting the size clears the canvas. A ResizeObserver runs after the
     // frame's draw and before its paint, so draw again now, or a container
-    // that resizes every frame (a button's label growing) paints blank.
+    // that resizes every frame (a button's label growing) paints blank. The
+    // physics doesn't count the time it takes.
     if (this.items.some(({ body }) => body.ready)) {
-      this.draw(0);
+      getLoop().untimed(() => {
+        this.draw(0);
+      });
     }
     this.wake();
   }
