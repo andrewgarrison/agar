@@ -18,7 +18,7 @@
     /*
      * System colours. Every component reads these, so set them on :root (or
      * any ancestor) to re-theme Agar. Use light-dark() for both themes.
-     * - accent: a switch that's on.
+     * - accent: a switch that's on, a checked checkbox.
      *   Keep 4.5:1 against --agar-accent-text.
      * - focus: focus rings. Keep 3:1 against the page.
      */
@@ -349,6 +349,144 @@
     }
 
     .agar-switch .agar-jelly-canvas {
+      display: none;
+    }
+  }
+
+  /* === Checkbox === */
+  .agar-checkbox {
+    --agar-checkbox-size: 20px;
+    --agar-checkbox-radius: 5px;
+    --agar-checkbox-border: 1px;
+    /* Empty, the box is pale frosted glass, like the switch's track. Its edge
+       keeps 3:1 against the page. Checked, it fills with grape jelly, and
+       the check keeps 4.5:1 against it. */
+    --agar-checkbox-box: light-dark(rgb(100 115 135 / 0.12), rgb(255 255 255 / 0.08));
+    --agar-checkbox-edge: light-dark(#7b8594, #737d8c);
+    --agar-checkbox-checked: var(--agar-accent);
+    --agar-checkbox-mark: var(--agar-accent-text);
+    --agar-checkbox-focus: var(--agar-focus);
+    /* The jelly is the checked fill. */
+    --agar-jelly-tint: var(--agar-checkbox-checked);
+
+    position: relative;
+    display: inline-block;
+    flex: none;
+    box-sizing: border-box;
+    width: var(--agar-checkbox-size);
+    height: var(--agar-checkbox-size);
+    margin: 0;
+    padding: 0;
+    border: var(--agar-checkbox-border) solid var(--agar-checkbox-edge);
+    border-radius: var(--agar-checkbox-radius);
+    background: var(--agar-checkbox-box);
+    box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.12);
+    color: var(--agar-checkbox-mark);
+    cursor: pointer;
+    vertical-align: middle;
+    transition:
+      background-color 200ms ease,
+      border-color 200ms ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Until the jelly draws, and without it, the box fills with plain colour. */
+  .agar-checkbox:is([data-checked], [data-indeterminate]) {
+    border-color: var(--agar-checkbox-checked);
+    background: var(--agar-checkbox-checked);
+  }
+
+  /* Once it draws, the jelly is the fill. The border still turns, so the
+     jelly's soft edge sits on its own colour. */
+  .agar-checkbox[data-jelly='ready']:is([data-checked], [data-indeterminate]) {
+    background: var(--agar-checkbox-box);
+  }
+
+  .agar-checkbox:focus-visible {
+    outline: 2px solid var(--agar-checkbox-focus);
+    outline-offset: 2px;
+  }
+
+  .agar-checkbox[data-disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .agar-checkbox[data-readonly] {
+    cursor: default;
+  }
+
+  /* The check, over the jelly. It draws itself in once the jelly has popped,
+     and fades as the jelly shrinks. */
+  .agar-checkbox-indicator {
+    position: absolute;
+    inset: calc(-1 * var(--agar-checkbox-border));
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    transition: opacity 120ms ease;
+  }
+
+  .agar-checkbox-indicator[data-ending-style] {
+    opacity: 0;
+  }
+
+  .agar-checkbox-indicator svg {
+    grid-area: 1 / 1;
+    width: 75%;
+    height: 75%;
+    overflow: visible;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2.25;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .agar-checkbox-indicator path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 200ms cubic-bezier(0.3, 0, 0.2, 1) 70ms;
+  }
+
+  .agar-checkbox-indicator[data-starting-style] path {
+    stroke-dashoffset: 1;
+  }
+
+  .agar-checkbox-indicator:not([data-indeterminate]) .agar-checkbox-dash,
+  .agar-checkbox-indicator[data-indeterminate] .agar-checkbox-check {
+    display: none;
+  }
+
+  .agar-checkbox-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .agar-checkbox,
+    .agar-checkbox-indicator,
+    .agar-checkbox-indicator path {
+      transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .agar-checkbox {
+      border-color: ButtonText;
+    }
+
+    .agar-checkbox:is([data-checked], [data-indeterminate]),
+    .agar-checkbox[data-jelly='ready']:is([data-checked], [data-indeterminate]) {
+      border-color: Highlight;
+      background: Highlight;
+      color: HighlightText;
+    }
+
+    /* The jelly is drawn in fixed colours, so the system-coloured fill shows instead. */
+    .agar-checkbox .agar-jelly-canvas {
       display: none;
     }
   }

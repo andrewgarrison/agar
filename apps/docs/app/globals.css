@@ -743,6 +743,19 @@ td:first-child code {
   user-select: none;
 }
 
+.demo-heading {
+  margin: 0.5rem 0 -0.5rem;
+  font-weight: 600;
+}
+
+/* A group's children, under its parent checkbox. */
+.demo-nested {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-inline-start: 2rem;
+}
+
 .popover-form {
   display: flex;
   flex-direction: column;

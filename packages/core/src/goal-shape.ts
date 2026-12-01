@@ -5,7 +5,6 @@
 import type { Edges } from './edges';
 import type { Point } from './geometry';
 import type { JellyParams } from './params';
-import { ROUND } from './params';
 import type { SurfacePoint } from './shape';
 import { traceRoundedRect } from './shape';
 
@@ -32,13 +31,15 @@ export interface GoalInput {
   params: Readonly<JellyParams>;
   restWidth: number;
   reducedMotion: boolean;
+  /** How far the renderer rounds the ring out (`JellyBody.round`). */
+  round: number;
 }
 
-export function goalBox({ edges, params, restWidth, reducedMotion }: GoalInput): GoalBox {
+export function goalBox({ edges, params, restWidth, reducedMotion, round }: GoalInput): GoalBox {
   const poke = edges.poke.position;
   const height = Math.max(1, edges.height);
   // A press in place widens the body. It's never thinner than a circle.
-  const width = Math.max(edges.width + 2 * poke * params.pokeWiden, Math.min(height, 2 * ROUND + 2));
+  const width = Math.max(edges.width + 2 * poke * params.pokeWiden, Math.min(height, 2 * round + 2));
   const middle = (edges.left.position + edges.right.position) / 2;
   // Keep the volume roughly constant: thinner when long, fatter when short.
   const volume = reducedMotion ? 1 : (Math.max(restWidth, 1) / width) ** params.volumeExp;
@@ -51,11 +52,20 @@ export function goalBox({ edges, params, restWidth, reducedMotion }: GoalInput):
   };
 }
 
-/** Writes the goal shape for `box` into `goals`. Leave `radius` out for a pill. */
-export function traceGoal(box: GoalBox, radius: number | undefined, goals: readonly SurfacePoint[]): void {
-  const halfWidth = Math.max(MIN_HALF_SIZE, (box.right - box.left) / 2 - ROUND);
-  const halfHeight = Math.max(MIN_HALF_SIZE, box.height / 2 - ROUND);
-  const corner = radius === undefined ? Infinity : radius - ROUND;
+/** The goal's corners: `radius` px, or a pill without one, and the renderer's rounding. */
+export interface GoalCorners {
+  readonly radius: number | undefined;
+  readonly round: number;
+}
+
+/**
+ * Writes the goal shape for `box` into `goals`: the box inset by `round`,
+ * which the renderer rounds back out.
+ */
+export function traceGoal(box: GoalBox, { radius, round }: GoalCorners, goals: readonly SurfacePoint[]): void {
+  const halfWidth = Math.max(MIN_HALF_SIZE, (box.right - box.left) / 2 - round);
+  const halfHeight = Math.max(MIN_HALF_SIZE, box.height / 2 - round);
+  const corner = radius === undefined ? Infinity : radius - round;
   traceRoundedRect(
     {
       centerX: (box.left + box.right) / 2,

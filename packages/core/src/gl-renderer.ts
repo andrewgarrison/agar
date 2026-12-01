@@ -5,16 +5,17 @@ import type { CursorLight, DrawItem, DrawTarget } from './draw-target';
 import { growCanvas, isVisible, rgbaToArray } from './draw-target';
 import type { Rect } from './geometry';
 import type { NeckShape } from './neck';
-import { RING, ROUND } from './params';
+import { RING } from './params';
 import { innerBox, ringBounds } from './ring-bounds';
 import { fragmentShader, VERTEX_SHADER } from './shader';
 
 const TRIANGLE = 3;
-// How far past the ring anything is drawn, in CSS px: the rounding, then the
-// drop shadow, which fades out past the edge and sits lower (see shader.ts).
+// How far past the ring anything is drawn, in CSS px: the body's rounding,
+// then the drop shadow, which fades out past the edge and sits lower (see
+// shader.ts).
 const SHADOW_FADE = 5;
 const SHADOW_DROP = 2.5;
-const REACH = ROUND + SHADOW_FADE + SHADOW_DROP;
+const SHADOW_REACH = SHADOW_FADE + SHADOW_DROP;
 // Lens lighting's shadow reaches further below: its far part's offset and
 // softness, as fractions of the body's height (shader.ts's 120-unit design
 // height: 17.6 and 30.6 units).
@@ -215,7 +216,6 @@ export class GLRenderer {
     gl.uniform2f(uniforms.origin, target.origin.x, target.origin.y);
     gl.uniform1f(uniforms.dpr, target.dpr);
     gl.uniform1f(uniforms.height, height);
-    gl.uniform1f(uniforms.round, ROUND);
   }
 
   // Uploads the body's ring, and limits drawing to round it: the scissor
@@ -226,10 +226,11 @@ export class GLRenderer {
     const [top, bottom] = body.yRange;
     gl.uniform2fv(uniforms.points, body.pts);
     gl.uniform2f(uniforms.yRange, top, bottom);
+    gl.uniform1f(uniforms.round, body.round);
     const bounds = ringBounds(body.pts);
     scissorTo(gl, target, {
       bounds: this.setNeck(body, bounds),
-      reach: lens ? ROUND + (bottom - top) * LENS_SHADOW : REACH,
+      reach: body.round + (lens ? (bottom - top) * LENS_SHADOW : SHADOW_REACH),
     });
     const inner = (lens ? null : innerBox(body.pts, bounds)) ?? NO_BOX;
     gl.uniform4f(uniforms.inner, inner.left, inner.top, inner.right, inner.bottom);

@@ -23,7 +23,7 @@
     "path": "packages/react/dist/button/index.js",
     "import": "{ Button }",
     "ignore": ["react", "react-dom", "@ui-sdk/react", "@ui-sdk/core"],
-    "limit": "13.6 kB"
+    "limit": "13.8 kB"
   },
   {
     "name": "@agar/react/button (without @agar/core)",
@@ -31,6 +31,20 @@
     "import": "{ Button }",
     "ignore": ["react", "react-dom", "@ui-sdk/react", "@ui-sdk/core", "@agar/core"],
     "limit": "2.2 kB"
+  },
+  {
+    "name": "@agar/react/checkbox",
+    "path": "packages/react/dist/checkbox/index.js",
+    "import": "{ Checkbox, CheckboxGroup }",
+    "ignore": ["react", "react-dom", "@ui-sdk/react", "@ui-sdk/core"],
+    "limit": "13.7 kB"
+  },
+  {
+    "name": "@agar/react/checkbox (without @agar/core)",
+    "path": "packages/react/dist/checkbox/index.js",
+    "import": "{ Checkbox, CheckboxGroup }",
+    "ignore": ["react", "react-dom", "@ui-sdk/react", "@ui-sdk/core", "@agar/core"],
+    "limit": "2.4 kB"
   },
   {
     "name": "@agar/react/popover",
@@ -85,6 +99,6 @@
     "name": "@agar/react/styles.css",
     "path": "packages/react/dist/styles.css",
     "rolldown": false,
-    "limit": "4 kB"
+    "limit": "4.6 kB"
   }
 ]

@@ -35,12 +35,12 @@ function pushed(pts: Float32Array, index: number, reach: number): [number, numbe
 
 /**
  * The outline the renderer draws for a ring of `x, y` pairs (the ring rounded
- * out by `ROUND` px), pulled in by `inset` px, as an SVG path in the ring's
- * own coordinates. Use it as `clip-path: path(...)`.
+ * out by `round` px, the body's `round`), pulled in by `inset` px, as an SVG
+ * path in the ring's own coordinates. Use it as `clip-path: path(...)`.
  */
-export function outlinePath(pts: Float32Array, inset = 0): string {
+export function outlinePath(pts: Float32Array, inset = 0, round: number = ROUND): string {
   const direction = winding(pts) >= 0 ? 1 : -1;
-  const reach = (ROUND - inset) * direction;
+  const reach = (round - inset) * direction;
   const parts: string[] = [];
   for (let index = 0; index + 1 < pts.length; index += 2) {
     const [x, y] = pushed(pts, index, reach);

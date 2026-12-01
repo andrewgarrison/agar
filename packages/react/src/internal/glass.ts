@@ -14,6 +14,6 @@ const INSET = 1;
  */
 export function clipToJelly(element: HTMLElement | null, jelly: Jelly): void {
   if (element !== null && jelly.body.ready) {
-    element.style.clipPath = `path('${outlinePath(jelly.body.pts, INSET)}')`;
+    element.style.clipPath = `path('${outlinePath(jelly.body.pts, INSET, jelly.body.round)}')`;
   }
 }
