@@ -18,7 +18,8 @@ const ROUNDING = 4;
 // shares of the box. The drop draws no smaller than twice the rounding.
 const DROP = 0.2;
 const BEAD = 0.62;
-// Opacity per second: in quickly with the pop, out as it shrinks away.
+// Opacity per second: back in, when it's caught partway through shrinking
+// away, and out as it shrinks away. A new drop is opaque from the start.
 const FADE_IN = 24;
 const FADE_OUT = 14;
 
@@ -113,17 +114,22 @@ function layoutBox(jelly: Jelly, root: HTMLElement): void {
 }
 
 // Springs out of a drop at the centre (or from wherever it is) to `target`.
+// A new drop is opaque and drawn at once, in the press's own task: the loop's
+// next tick steps the whole frame since, and the pop peaks in about 80ms, so
+// on a slow device (CI's software WebKit, 5 to 10 fps) the drop was never
+// drawn and the first frame showed the box already overfull.
 function grow(jelly: Jelly, root: HTMLElement, target: Rect): void {
   const { body } = jelly;
   if (body.opacity < INVISIBLE) {
     body.place(centred(root, DROP));
+    body.opacity = 1;
   }
   // A morph keeps a press's squish, so let go of it first.
   body.release(null);
   Object.assign(body.params, POP_SPRINGS);
   body.morphTo(target);
   body.fadeTo(1, FADE_IN);
-  jelly.surface.wake();
+  jelly.surface.drawNow();
 }
 
 // Pulls back into a drop at the centre and fades away.

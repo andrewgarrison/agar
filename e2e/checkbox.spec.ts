@@ -97,9 +97,10 @@ test.describe('checkbox jelly', () => {
   test('checking pops the jelly out of a drop, past the box, and it settles on the box', async ({ page }) => {
     await open(page);
     const root = terms(page);
-    const path = await trackJelly(root, 60, { ...EXTENT, press: await root.elementHandle() });
+    // The drop is drawn in the click's own task, so it's caught at any frame rate.
+    const path = await trackJelly(root, 60, { ...EXTENT, press: await root.elementHandle(), atPress: 'data-checked' });
     await expect(root).toHaveAttribute('aria-checked', 'true');
-    expect(path.find((each) => each !== null)).toBeLessThan(BOX - 4);
+    expect(path[0]).toBeLessThan(BOX - 4);
     expect(furthest(path)).toBeGreaterThan(BOX + 1);
     expect(gap(await settledJelly(root, EXTENT), BOX)).toBeLessThan(1);
   });

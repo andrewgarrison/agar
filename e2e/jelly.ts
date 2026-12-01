@@ -37,6 +37,12 @@ export interface Measure {
   readonly during?: string | null;
   /** With `during`: skips frames for this long first, in ms. */
   readonly skip?: number;
+  /**
+   * With `press`: a first sample as soon as the press changes this attribute,
+   * before any frame. The component's own observers have run by then, so one
+   * that draws its first pose at once (`drawNow`) shows it, at any frame rate.
+   */
+  readonly atPress?: string | null;
 }
 
 /**
@@ -48,10 +54,10 @@ export interface Measure {
 export async function trackJelly(
   root: Locator,
   frames: number,
-  { axis = 'x', solid = 128, press = null, of = 'centre', during = null, skip = 0 }: Measure = {},
+  { axis = 'x', solid = 128, press = null, of = 'centre', during = null, skip = 0, atPress = null }: Measure = {},
 ): Promise<(number | null)[]> {
   const samples = await root.evaluate(
-    async (element, { count, down, cutoff, button, extent, attribute, wait }) => {
+    async (element, { count, down, cutoff, button, extent, attribute, wait, changedBy }) => {
       const canvas = element.querySelector('canvas');
       const context = canvas?.getContext('2d');
       if (!canvas || !context) {
@@ -99,11 +105,40 @@ export async function trackJelly(
         const rest = await sample(left - 1, start);
         return [...here, ...rest];
       };
-      if (button instanceof HTMLElement) {
-        button.click();
-      }
-      const path = await sample(count, performance.now());
-      return path;
+      // Does `act`, then samples once it changes the `changed` attribute (or at
+      // the next frame, if it doesn't first).
+      const sampleAfter = async (changed: string, act: () => void): Promise<(number | null)[]> => {
+        const { promise, resolve } = Promise.withResolvers<(number | null)[]>();
+        const observer = new MutationObserver(() => {
+          observer.disconnect();
+          resolve([centre()]);
+        });
+        observer.observe(element, { attributes: true, attributeFilter: [changed] });
+        requestAnimationFrame(() => {
+          observer.disconnect();
+          resolve([centre()]);
+        });
+        act();
+        const caught = await promise;
+        return caught;
+      };
+      // Clicks `button`, and with `changedBy`, samples once that attribute changes.
+      const clickButton = async (): Promise<(number | null)[]> => {
+        if (!(button instanceof HTMLElement)) {
+          return [];
+        }
+        const click = (): void => {
+          button.click();
+        };
+        if (changedBy === null) {
+          click();
+          return [];
+        }
+        const caught = await sampleAfter(changedBy, click);
+        return caught;
+      };
+      // Clicks first: the path's frames start after it.
+      return [...(await clickButton()), ...(await sample(count, performance.now()))];
     },
     {
       count: frames,
@@ -113,6 +148,7 @@ export async function trackJelly(
       extent: of === 'extent',
       attribute: during,
       wait: during === null ? 0 : skip,
+      changedBy: atPress,
     },
   );
   return samples;
