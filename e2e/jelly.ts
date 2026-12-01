@@ -105,9 +105,9 @@ export async function trackJelly(
         const rest = await sample(left - 1, start);
         return [...here, ...rest];
       };
-      // Does `act`, then samples once it changes the `changed` attribute (or at
-      // the next frame, if it doesn't first).
-      const sampleAfter = async (changed: string, act: () => void): Promise<(number | null)[]> => {
+      // Clicks `button`, then resolves with the jelly once the click changes
+      // `changed` (or at the next frame, if it doesn't first).
+      const catchChange = async (target: HTMLElement, changed: string): Promise<(number | null)[]> => {
         const { promise, resolve } = Promise.withResolvers<(number | null)[]>();
         const observer = new MutationObserver(() => {
           observer.disconnect();
@@ -118,27 +118,26 @@ export async function trackJelly(
           observer.disconnect();
           resolve([centre()]);
         });
-        act();
+        target.click();
         const caught = await promise;
         return caught;
       };
-      // Clicks `button`, and with `changedBy`, samples once that attribute changes.
-      const clickButton = async (): Promise<(number | null)[]> => {
+      // Clicks before its first await, so the click happens in the caller's step.
+      const clickAndCatch = async (changed: string | null): Promise<(number | null)[]> => {
         if (!(button instanceof HTMLElement)) {
           return [];
         }
-        const click = (): void => {
+        if (changed === null) {
           button.click();
-        };
-        if (changedBy === null) {
-          click();
           return [];
         }
-        const caught = await sampleAfter(changedBy, click);
+        const caught = await catchChange(button, changed);
         return caught;
       };
-      // Clicks first: the path's frames start after it.
-      return [...(await clickButton()), ...(await sample(count, performance.now()))];
+      // The click, then the first frame's request, in this same step: before
+      // anything the click schedules (a popover's placement frame).
+      const [caught, path] = await Promise.all([clickAndCatch(changedBy), sample(count, performance.now())]);
+      return [...caught, ...path];
     },
     {
       count: frames,
