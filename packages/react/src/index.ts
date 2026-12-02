@@ -37,6 +37,16 @@ export {
   type PopoverTriggerProps,
 } from './popover';
 export {
+  Radio,
+  RadioGroup,
+  RadioIndicator,
+  type RadioGroupChangeDetails,
+  type RadioGroupChangeReason,
+  type RadioGroupProps,
+  type RadioIndicatorProps,
+  type RadioProps,
+} from './radio';
+export {
   Switch,
   SwitchThumb,
   type SwitchChangeDetails,

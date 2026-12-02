@@ -18,7 +18,7 @@
     /*
      * System colours. Every component reads these, so set them on :root (or
      * any ancestor) to re-theme Agar. Use light-dark() for both themes.
-     * - accent: a switch that's on, a checked checkbox.
+     * - accent: a switch that's on, a checked checkbox or radio.
      *   Keep 4.5:1 against --agar-accent-text.
      * - focus: focus rings. Keep 3:1 against the page.
      */
@@ -487,6 +487,142 @@
 
     /* The jelly is drawn in fixed colours, so the system-coloured fill shows instead. */
     .agar-checkbox .agar-jelly-canvas {
+      display: none;
+    }
+  }
+
+  /* === Radio === */
+  .agar-radio {
+    --agar-radio-size: 20px;
+    --agar-radio-border: 1px;
+    --agar-radio-dot: 8px;
+    /* Like the checkbox: pale frosted glass when unchecked, with an edge that
+       keeps 3:1 against the page; checked, it fills with grape jelly, and the
+       dot keeps 4.5:1 against it. */
+    --agar-radio-circle: light-dark(rgb(100 115 135 / 0.12), rgb(255 255 255 / 0.08));
+    --agar-radio-edge: light-dark(#7b8594, #737d8c);
+    --agar-radio-checked: var(--agar-accent);
+    --agar-radio-mark: var(--agar-accent-text);
+    --agar-radio-focus: var(--agar-focus);
+    /* The jelly is the checked fill. */
+    --agar-jelly-tint: var(--agar-radio-checked);
+
+    position: relative;
+    display: inline-block;
+    flex: none;
+    box-sizing: border-box;
+    width: var(--agar-radio-size);
+    height: var(--agar-radio-size);
+    margin: 0;
+    padding: 0;
+    border: var(--agar-radio-border) solid var(--agar-radio-edge);
+    border-radius: 50%;
+    background: var(--agar-radio-circle);
+    box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.12);
+    color: var(--agar-radio-mark);
+    cursor: pointer;
+    vertical-align: middle;
+    transition:
+      background-color 200ms ease,
+      border-color 200ms ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Until the jelly draws, and without it, the circle fills with plain colour. */
+  .agar-radio[data-checked] {
+    border-color: var(--agar-radio-checked);
+    background: var(--agar-radio-checked);
+  }
+
+  /* Once it draws, the jelly is the fill. */
+  .agar-radio[data-jelly='ready'][data-checked] {
+    background: var(--agar-radio-circle);
+  }
+
+  .agar-radio:focus-visible {
+    outline: 2px solid var(--agar-radio-focus);
+    outline-offset: 2px;
+  }
+
+  .agar-radio[data-disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .agar-radio[data-readonly] {
+    cursor: default;
+  }
+
+  /* The dot, over the jelly. It swells in once the jelly has popped, and
+     shrinks as the jelly does. */
+  .agar-radio-indicator {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 1;
+    width: var(--agar-radio-dot);
+    height: var(--agar-radio-dot);
+    margin: calc(var(--agar-radio-dot) / -2);
+    border-radius: 50%;
+    background: currentcolor;
+    pointer-events: none;
+    transition:
+      scale 220ms cubic-bezier(0.3, 1.4, 0.5, 1) 60ms,
+      opacity 120ms ease;
+  }
+
+  .agar-radio-indicator[data-starting-style] {
+    scale: 0;
+  }
+
+  .agar-radio-indicator[data-ending-style] {
+    scale: 0.4;
+    opacity: 0;
+    transition-delay: 0ms;
+  }
+
+  /* A custom mark brings its own look. */
+  .agar-radio-indicator:not(:empty) {
+    display: grid;
+    place-items: center;
+    width: auto;
+    height: auto;
+    inset: 0;
+    margin: 0;
+    background: none;
+  }
+
+  .agar-radio-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .agar-radio,
+    .agar-radio-indicator {
+      transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .agar-radio {
+      border-color: ButtonText;
+    }
+
+    .agar-radio[data-checked],
+    .agar-radio[data-jelly='ready'][data-checked] {
+      border-color: Highlight;
+      background: Highlight;
+      color: HighlightText;
+    }
+
+    .agar-radio-indicator {
+      background: HighlightText;
+    }
+
+    /* The jelly is drawn in fixed colours, so the system-coloured fill shows instead. */
+    .agar-radio .agar-jelly-canvas {
       display: none;
     }
   }

@@ -77,7 +77,7 @@
     // Agar's form controls render their own input, so a label around one is associated.
     "jsx-a11y/label-has-associated-control": [
       "error",
-      { "controlComponents": ["Checkbox", "Switch"], "assert": "either" }
+      { "controlComponents": ["Checkbox", "Radio", "Switch"], "assert": "either" }
     ],
 
     // Off: these contradict each other. We use named exports only (tree-shaking,

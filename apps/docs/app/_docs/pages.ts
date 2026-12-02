@@ -65,6 +65,13 @@ export const PAGES: readonly DocPage[] = [
     group: 'Components',
   },
   {
+    slug: 'radio',
+    title: 'Radio',
+    description:
+      'Pick one of a few choices, with a drop of jelly that pops into the new choice as the last one shrinks away.',
+    group: 'Components',
+  },
+  {
     slug: 'switch',
     title: 'Switch',
     description: 'Turn a setting on or off, straight away, with a jelly thumb.',
