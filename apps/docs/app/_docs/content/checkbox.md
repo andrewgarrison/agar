@@ -78,7 +78,7 @@ const [accepted, setAccepted] = useState<CheckboxCheckedState>(false);
 ## Do's and don'ts
 
 - Do name the choice in the label as a positive statement ("Email me the weekly digest"), so checked means yes.
-- Do let the label be the target: the box is 20px, and the label makes it easy to hit.
+- Do let the label be the target: the box is 22px, and the label makes it easy to hit.
 - Do use `readOnly`, not `disabled`, for a choice that's managed elsewhere, so keyboard users can still reach it and read its state.
 - Don't use a checkbox for a choice that takes effect straight away. Use a switch.
 - Don't use checkboxes for choices that rule each other out. Use [radio buttons](/radio).
@@ -94,7 +94,7 @@ The behaviour comes from UI SDK and follows the WAI-ARIA checkbox pattern: a but
 | Space | Checks or unchecks it, or checks a mixed one |
 | Enter | Submits its form, and never toggles it |
 
-The jelly is an `aria-hidden` canvas that ignores the pointer. Until it's ready, and whenever it can't draw, the box fills with plain colour instead. With reduced motion, the jelly fills the box without overshooting and the check appears without drawing in. In forced-colours mode the box fills with the system highlight colour.
+The jelly is an `aria-hidden` canvas that ignores the pointer: a cap of clear glass over the box that leans toward the mouse and turns its rim light to it, swells a little on keyboard focus, and squishes when pressed. Whether it's checked shows under the glass, in plain CSS, so it shows the same when the jelly can't draw. With reduced motion, the cap swells without wobbling, the colour fills the box at once, and the check appears without drawing in. In forced-colours mode the box fills with the system highlight colour.
 
 The empty box's outline keeps 3:1 contrast against the page, and the check keeps 4.5:1 against the fill.
 
@@ -109,9 +109,9 @@ A checked box fills with the system accent, `--agar-accent` (grape unless you se
 }
 ```
 
-The jelly is the checked fill, so it takes `--agar-checkbox-checked`. That sets `--agar-jelly-tint` on the checkbox itself, so a tint set on an ancestor for other jelly doesn't reach the checkbox. The jelly reads its colour when it mounts and when the theme changes.
+The jelly is clear glass with no colour of its own: it shades and lights the box under it, so `--agar-checkbox-checked` sets the colour you see. `--agar-jelly-tint` doesn't change it.
 
-The jelly's corners are 5px, to match the box. Changing `--agar-checkbox-radius` changes the plain box, not the jelly.
+The jelly's corners are 7px, to match the box. Changing `--agar-checkbox-radius` changes the well under it, not the jelly.
 
 ## API reference
 
@@ -137,7 +137,7 @@ Renders a `<button role="checkbox">` and a hidden checkbox for forms. Other `<bu
 
 ### CheckboxIndicator
 
-The check, a `<span>` over the jelly. It's in the page while the checkbox is checked or indeterminate, and draws a check or a dash. Pass `children` for your own mark, or `keepMounted` to keep it in the page while unchecked.
+The check, a `<span>` over the glass. It's in the page while the checkbox is checked or indeterminate, and draws a check or a dash. Pass `children` for your own mark, or `keepMounted` to keep it in the page while unchecked.
 
 ### CheckboxGroup
 
@@ -167,7 +167,7 @@ Renders a `<div role="group">`. Other `<div>` props pass through.
 | `data-disabled` | It's disabled |
 | `data-readonly` | It's read-only |
 | `data-required` | It's required |
-| `data-jelly="ready"` | The jelly has drawn, so it fills the box instead of plain colour |
+| `data-jelly="ready"` | The jelly has drawn, so the glass cap is on the box |
 
 The indicator has the same state attributes, plus `data-starting-style` as it appears and `data-ending-style` as it leaves.
 
@@ -177,9 +177,10 @@ The indicator has the same state attributes, plus `data-starting-style` as it ap
 | --- | --- |
 | `--agar-checkbox-size` | The box's width and height |
 | `--agar-checkbox-radius` | The plain box's corners |
-| `--agar-checkbox-border` | The box's outline width |
-| `--agar-checkbox-box` | The empty box's fill |
-| `--agar-checkbox-edge` | The empty box's outline |
-| `--agar-checkbox-checked` | The checked fill, and the jelly's colour. Defaults to `--agar-accent` |
+| `--agar-checkbox-well` | The well under the glass, empty |
+| `--agar-checkbox-well-hover` | The well while hovered or focused |
+| `--agar-checkbox-blur` | How much the well blurs the page behind it |
+| `--agar-checkbox-edge` | The empty box's outline, which keeps 3:1 against the page |
+| `--agar-checkbox-checked` | The colour that wells up under the glass when checked. Defaults to `--agar-accent` |
 | `--agar-checkbox-mark` | The check. Defaults to `--agar-accent-text` |
 | `--agar-checkbox-focus` | The focus ring. Defaults to `--agar-focus` |

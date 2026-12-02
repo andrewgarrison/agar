@@ -174,7 +174,7 @@ describe('radio jelly', () => {
     expect(onKeyDown).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ key: ' ' }));
   });
 
-  it('keeps the plain fill when there is no canvas to draw on', () => {
+  it('keeps the plain well when there is no canvas to draw on', () => {
     expect.assertions(1);
     withoutCanvas();
     renderGroup({ defaultValue: 'Standard' });
@@ -196,7 +196,7 @@ describe('radio jelly', () => {
     expect(surfaceCount()).toBe(0);
   });
 
-  it('only reads the state as one jelly pops in and the other shrinks away', async () => {
+  it('only reads the state as the choice moves', async () => {
     expect.assertions(2);
     withCanvas();
     renderGroup({ defaultValue: 'Standard' });

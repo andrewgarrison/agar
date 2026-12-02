@@ -1,9 +1,9 @@
 import { Radio as RadioRoot } from '@ui-sdk/react/radio';
 import type { ComponentPropsWithRef, CSSProperties, JSX, ReactNode } from 'react';
-import { useMemo, useRef } from 'react';
 
 import { classNames } from '#internal/class-names';
 import { useMergedRef } from '#internal/refs';
+import { useCapRefs } from '#internal/use-cap-refs';
 
 import { RadioIndicator } from './RadioIndicator';
 import { useRadioJelly } from './use-radio-jelly';
@@ -26,43 +26,24 @@ export interface RadioProps extends ButtonProps {
 }
 
 /**
- * One choice in a `RadioGroup`. Checking it pops a drop of grape jelly into
- * the circle, as the last choice's jelly shrinks away. Put it in a `<label>`
- * with text that names the choice.
+ * One choice in a `RadioGroup`: a circle under a cap of jelly glass, where
+ * grape wells up when it's checked as it drains from the last choice. Put it
+ * in a `<label>` with text that names the choice.
  */
-export function Radio({
-  children,
-  className,
-  ref,
-  onPointerDown,
-  onPointerUp,
-  onPointerLeave,
-  onPointerCancel,
-  onKeyDown,
-  onKeyUp,
-  onBlur,
-  ...props
-}: RadioProps): JSX.Element {
-  const rootRef = useRef<HTMLButtonElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const refs = useMemo(() => ({ root: rootRef, canvas: canvasRef }), []);
-  const handlers = useRadioJelly(refs, {
-    onPointerDown,
-    onPointerUp,
-    onPointerLeave,
-    onPointerCancel,
-    onKeyDown,
-    onKeyUp,
-    onBlur,
-  });
+export function Radio({ children, className, ref, ...props }: RadioProps): JSX.Element {
+  const refs = useCapRefs();
+  const { root, well, canvas, edge } = refs;
+  // The jelly's handlers wrap the consumer's, so they replace them.
+  const handlers = useRadioJelly(refs, props);
   return (
-    <RadioRoot
-      {...props}
-      {...handlers}
-      ref={useMergedRef(rootRef, ref)}
-      className={classNames('agar-radio', className)}
-    >
-      <canvas ref={canvasRef} aria-hidden="true" className="agar-jelly-canvas" />
+    <RadioRoot {...props} {...handlers} ref={useMergedRef(root, ref)} className={classNames('agar-radio', className)}>
+      <span ref={well} aria-hidden="true" className="agar-radio-glass">
+        <span className="agar-radio-fill" />
+      </span>
+      <canvas ref={canvas} aria-hidden="true" className="agar-jelly-canvas" />
+      <svg aria-hidden="true" focusable="false" className="agar-radio-edge">
+        <path ref={edge} />
+      </svg>
       {children ?? <RadioIndicator />}
     </RadioRoot>
   );

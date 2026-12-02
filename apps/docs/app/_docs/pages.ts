@@ -55,7 +55,7 @@ export const PAGES: readonly DocPage[] = [
   {
     slug: 'checkbox',
     title: 'Checkbox',
-    description: 'Check or uncheck a choice, alone or in a group, with a drop of jelly that pops in to fill the box.',
+    description: 'Check or uncheck a choice, alone or in a group, under a cap of jelly glass where grape wells up.',
     group: 'Components',
   },
   {
@@ -67,8 +67,7 @@ export const PAGES: readonly DocPage[] = [
   {
     slug: 'radio',
     title: 'Radio',
-    description:
-      'Pick one of a few choices, with a drop of jelly that pops into the new choice as the last one shrinks away.',
+    description: 'Pick one of a few choices, under caps of jelly glass where grape wells up in the one you pick.',
     group: 'Components',
   },
   {

@@ -1,18 +1,16 @@
-import type { ComposedFillHandlers, FillHandlers, FillJellyOptions, FillJellyRefs } from '#internal/use-fill-jelly';
-import { useFillJelly } from '#internal/use-fill-jelly';
+import type { CapHandlers, CapJellyOptions, CapJellyRefs, ComposedCapHandlers } from '#internal/use-cap-jelly';
+import { useCapJelly } from '#internal/use-cap-jelly';
 
-// Full while checked. No corner radius, so the jelly is a circle, rounded out
-// by 4px like the checkbox's, so its drop starts as small.
-const RADIO: FillJellyOptions = {
-  fullWhen: ['data-checked'],
+// No corner radius, so the cap is a circle, rounded out by 4px like the
+// checkbox's.
+const RADIO: CapJellyOptions = {
   body: { round: 4 },
 };
 
 /**
- * Drives a grape jelly fill from UI SDK's radio state. It only reads that
- * state: it never checks anything. When the group's choice moves, the old
- * radio's jelly shrinks away as the new one's pops in.
+ * Puts a cap of jelly glass on a radio. It never reads or changes whether
+ * the radio is checked.
  */
-export function useRadioJelly(refs: FillJellyRefs, handlers: FillHandlers): ComposedFillHandlers {
-  return useFillJelly(refs, RADIO, handlers);
+export function useRadioJelly(refs: CapJellyRefs, handlers: CapHandlers): ComposedCapHandlers {
+  return useCapJelly(refs, RADIO, handlers);
 }
