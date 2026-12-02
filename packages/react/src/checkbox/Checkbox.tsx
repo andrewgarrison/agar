@@ -1,9 +1,9 @@
 import { Checkbox as CheckboxRoot } from '@ui-sdk/react/checkbox';
 import type { ComponentPropsWithRef, CSSProperties, JSX, ReactNode } from 'react';
-import { useMemo, useRef } from 'react';
 
 import { classNames } from '#internal/class-names';
 import { useMergedRef } from '#internal/refs';
+import { useCapRefs } from '#internal/use-cap-refs';
 
 import { CheckboxIndicator } from './CheckboxIndicator';
 import { useCheckboxJelly } from './use-checkbox-jelly';
@@ -60,42 +60,29 @@ export interface CheckboxProps extends ButtonProps {
 }
 
 /**
- * A choice someone can check or uncheck. Checking it pops a drop of grape
- * jelly into the box. Put it in a `<label>` with text that names the choice.
+ * A choice someone can check or uncheck: a box under a cap of jelly glass,
+ * where grape wells up when it's checked. Put it in a `<label>` with text that
+ * names the choice.
  */
-export function Checkbox({
-  children,
-  className,
-  ref,
-  onPointerDown,
-  onPointerUp,
-  onPointerLeave,
-  onPointerCancel,
-  onKeyDown,
-  onKeyUp,
-  onBlur,
-  ...props
-}: CheckboxProps): JSX.Element {
-  const rootRef = useRef<HTMLButtonElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const refs = useMemo(() => ({ root: rootRef, canvas: canvasRef }), []);
-  const handlers = useCheckboxJelly(refs, {
-    onPointerDown,
-    onPointerUp,
-    onPointerLeave,
-    onPointerCancel,
-    onKeyDown,
-    onKeyUp,
-    onBlur,
-  });
+export function Checkbox({ children, className, ref, ...props }: CheckboxProps): JSX.Element {
+  const refs = useCapRefs();
+  const { root, well, canvas, edge } = refs;
+  // The jelly's handlers wrap the consumer's, so they replace them.
+  const handlers = useCheckboxJelly(refs, props);
   return (
     <CheckboxRoot
       {...props}
       {...handlers}
-      ref={useMergedRef(rootRef, ref)}
+      ref={useMergedRef(root, ref)}
       className={classNames('agar-checkbox', className)}
     >
-      <canvas ref={canvasRef} aria-hidden="true" className="agar-jelly-canvas" />
+      <span ref={well} aria-hidden="true" className="agar-checkbox-glass">
+        <span className="agar-checkbox-fill" />
+      </span>
+      <canvas ref={canvas} aria-hidden="true" className="agar-jelly-canvas" />
+      <svg aria-hidden="true" focusable="false" className="agar-checkbox-edge">
+        <path ref={edge} />
+      </svg>
       {children ?? <CheckboxIndicator />}
     </CheckboxRoot>
   );

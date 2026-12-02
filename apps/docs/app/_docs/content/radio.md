@@ -65,7 +65,7 @@ Set `name` on the group to submit the checked value. `required` blocks submissio
 
 - Do keep the list short, about two to six choices. For more, use a select.
 - Do start with a sensible choice checked, unless picking nothing has to be a deliberate act.
-- Do let the label be the target: the circle is 20px, and the label makes it easy to hit.
+- Do let the label be the target: the circle is 22px, and the label makes it easy to hit.
 - Do name the group, so screen readers announce what the choices are for.
 - Don't use radio buttons for choices that can each be made. Use checkboxes.
 - Don't use a single radio button. It can't be unchecked: use a checkbox.
@@ -84,7 +84,7 @@ The behaviour comes from UI SDK and follows the WAI-ARIA radio group pattern: a 
 
 In right-to-left pages, Left moves to the next radio and Right to the previous one.
 
-Each radio's jelly is an `aria-hidden` canvas that ignores the pointer. Until it's ready, and whenever it can't draw, the circle fills with plain colour instead. With reduced motion, the jelly fills the circle without overshooting and the dot appears without swelling. In forced-colours mode the circle fills with the system highlight colour.
+Each radio's jelly is an `aria-hidden` canvas that ignores the pointer: a cap of clear glass over the circle that leans toward the mouse and turns its rim light to it, swells a little on keyboard focus, and squishes when pressed. Whether it's checked shows under the glass, in plain CSS, so it shows the same when the jelly can't draw. With reduced motion, the cap swells without wobbling, the colour fills the circle at once, and the dot appears without swelling. In forced-colours mode the circle fills with the system highlight colour.
 
 The empty circle's outline keeps 3:1 contrast against the page, and the dot keeps 4.5:1 against the fill.
 
@@ -99,7 +99,7 @@ A checked radio fills with the system accent, `--agar-accent` (grape unless you 
 }
 ```
 
-The jelly is the checked fill, so it takes `--agar-radio-checked`. That sets `--agar-jelly-tint` on the radio itself, so a tint set on an ancestor for other jelly doesn't reach it. The jelly reads its colour when it mounts and when the theme changes.
+The jelly is clear glass with no colour of its own: it shades and lights the circle under it, so `--agar-radio-checked` sets the colour you see. `--agar-jelly-tint` doesn't change it.
 
 ## API reference
 
@@ -133,7 +133,7 @@ Renders a `<button role="radio">` and a hidden radio for forms. Other `<button>`
 
 ### RadioIndicator
 
-The dot, a `<span>` over the jelly. It's in the page while its radio is checked. Pass `children` for your own mark, or `keepMounted` to keep it in the page while unchecked.
+The dot, a `<span>` over the glass. It's in the page while its radio is checked. Pass `children` for your own mark, or `keepMounted` to keep it in the page while unchecked.
 
 ### Data attributes
 
@@ -144,7 +144,7 @@ The dot, a `<span>` over the jelly. It's in the page while its radio is checked.
 | `data-disabled` | It's disabled, by its own prop, the group or a `<fieldset>` |
 | `data-readonly` | The group is read-only |
 | `data-required` | The group is required |
-| `data-jelly="ready"` | The jelly has drawn, so it fills the circle instead of plain colour |
+| `data-jelly="ready"` | The jelly has drawn, so the glass cap is on the circle |
 
 The group has `data-disabled`, `data-readonly` and `data-required`. The indicator has the radio's state attributes, plus `data-starting-style` as it appears and `data-ending-style` as it leaves.
 
@@ -153,10 +153,11 @@ The group has `data-disabled`, `data-readonly` and `data-required`. The indicato
 | Property | Controls |
 | --- | --- |
 | `--agar-radio-size` | The circle's width and height |
-| `--agar-radio-border` | The circle's outline width |
 | `--agar-radio-dot` | The dot's width and height |
-| `--agar-radio-circle` | The empty circle's fill |
-| `--agar-radio-edge` | The empty circle's outline |
-| `--agar-radio-checked` | The checked fill, and the jelly's colour. Defaults to `--agar-accent` |
+| `--agar-radio-well` | The well under the glass, empty |
+| `--agar-radio-well-hover` | The well while hovered or focused |
+| `--agar-radio-blur` | How much the well blurs the page behind it |
+| `--agar-radio-edge` | The empty circle's outline, which keeps 3:1 against the page |
+| `--agar-radio-checked` | The colour that wells up under the glass when checked. Defaults to `--agar-accent` |
 | `--agar-radio-mark` | The dot. Defaults to `--agar-accent-text` |
 | `--agar-radio-focus` | The focus ring. Defaults to `--agar-focus` |

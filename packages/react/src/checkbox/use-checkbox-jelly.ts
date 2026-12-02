@@ -1,19 +1,17 @@
-import type { ComposedFillHandlers, FillHandlers, FillJellyOptions, FillJellyRefs } from '#internal/use-fill-jelly';
-import { useFillJelly } from '#internal/use-fill-jelly';
+import type { CapHandlers, CapJellyOptions, CapJellyRefs, ComposedCapHandlers } from '#internal/use-cap-jelly';
+import { useCapJelly } from '#internal/use-cap-jelly';
 
-// Full while checked or indeterminate. The jelly's corner radius matches the
-// box's default 5px, and it rounds the ring out by 4px: the default rounding
-// (10px) can't draw anything smaller than a 21px circle, so a 20px box would
-// come out round.
-const CHECKBOX: FillJellyOptions = {
-  fullWhen: ['data-checked', 'data-indeterminate'],
-  body: { radius: 5, round: 4 },
+// The cap's corner radius matches the box's default 7px, and it rounds the
+// ring out by 4px: the default rounding (10px) can't draw anything smaller
+// than a 21px circle, so a 22px box would come out round.
+const CHECKBOX: CapJellyOptions = {
+  body: { radius: 7, round: 4 },
 };
 
 /**
- * Drives a grape jelly fill from UI SDK's checkbox state. It only reads that
- * state: it never checks anything.
+ * Puts a cap of jelly glass on a checkbox. It never reads or changes whether
+ * the box is checked.
  */
-export function useCheckboxJelly(refs: FillJellyRefs, handlers: FillHandlers): ComposedFillHandlers {
-  return useFillJelly(refs, CHECKBOX, handlers);
+export function useCheckboxJelly(refs: CapJellyRefs, handlers: CapHandlers): ComposedCapHandlers {
+  return useCapJelly(refs, CHECKBOX, handlers);
 }
