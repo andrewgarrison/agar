@@ -8,6 +8,8 @@
 import type { JellyBody } from './body';
 import { cursor, followCursor } from './cursor';
 import type { CursorLight, DrawItem, DrawTarget } from './draw-target';
+import type { Insets } from './geometry';
+import { NO_INSETS, sameRect } from './geometry';
 import { Loop } from './loop';
 import type { JellyPalette } from './palettes';
 import { STEP } from './params';
@@ -46,6 +48,9 @@ export class JellySurface {
   private readonly observer: IntersectionObserver | null = null;
   private items: DrawItem[] = [];
   private dpr = 1;
+  // The container's size, and how much further than the margin the canvas reaches.
+  private size: { width: number; height: number } | null = null;
+  private extra: Readonly<Insets> = NO_INSETS;
   // How far the rim light has turned to the cursor, for lens bodies.
   private lightMix = 0;
   private unfollow: (() => void) | null = null;
@@ -79,17 +84,46 @@ export class JellySurface {
 
   /** Matches the container's size, in CSS px. Call it from a ResizeObserver. */
   public resize(width: number, height: number): void {
-    const { margin } = this;
+    this.size = { width, height };
+    this.fit();
+  }
+
+  /** How much further than its margin the canvas reaches on each side, in px. */
+  public get reach(): Readonly<Insets> {
+    return this.extra;
+  }
+
+  /**
+   * Reaches the canvas further than its margin on each side, for a body
+   * that's somewhere other than its container for a while: a button whose
+   * label just got shorter shrinks from its old width, which would otherwise
+   * be cut off square at the canvas's edge. Pass `NO_INSETS` once it's back.
+   * Resizes (and so redraws) only when it changes.
+   */
+  public setReach(reach: Readonly<Insets>): void {
+    if (sameRect(reach, this.extra)) {
+      return;
+    }
+    this.extra = { ...reach };
+    if (this.size !== null) {
+      this.fit();
+    }
+  }
+
+  // Sizes the canvas to the container, plus the margin and the reach.
+  private fit(): void {
+    const { margin, extra } = this;
+    const { width, height } = this.size ?? { width: 0, height: 0 };
     this.dpr = Math.min(globalThis.devicePixelRatio || 1, MAX_DPR);
-    const cssWidth = width + margin * 2;
-    const cssHeight = height + margin * 2;
+    const cssWidth = width + margin * 2 + extra.left + extra.right;
+    const cssHeight = height + margin * 2 + extra.top + extra.bottom;
     this.canvas.width = Math.max(1, Math.round(cssWidth * this.dpr));
     this.canvas.height = Math.max(1, Math.round(cssHeight * this.dpr));
     Object.assign(this.canvas.style, {
       width: `${cssWidth}px`,
       height: `${cssHeight}px`,
-      left: `${-margin}px`,
-      top: `${-margin}px`,
+      left: `${-margin - extra.left}px`,
+      top: `${-margin - extra.top}px`,
     });
     // Setting the size clears the canvas. A ResizeObserver runs after the
     // frame's draw and before its paint, so draw again now, or a container
@@ -168,7 +202,7 @@ export class JellySurface {
       width: this.canvas.width,
       height: this.canvas.height,
       dpr: this.dpr,
-      origin: { x: -this.margin, y: -this.margin },
+      origin: { x: -this.margin - this.extra.left, y: -this.margin - this.extra.top },
     };
     const turning = this.unfollow !== null && this.turnLight(seconds);
     if (this.unfollow !== null) {
@@ -203,10 +237,11 @@ export class JellySurface {
     return this.lightMix !== goal;
   }
 
-  // The cursor in surface space: the canvas's top-left is at -margin.
+  // The cursor in surface space: the canvas's top-left is at -margin, less the reach.
   private cursorLight(): CursorLight {
     const { x, y } = cursor();
     const box = this.canvas.getBoundingClientRect();
-    return { x: x - box.left - this.margin, y: y - box.top - this.margin, mix: this.lightMix };
+    const { margin, extra } = this;
+    return { x: x - box.left - margin - extra.left, y: y - box.top - margin - extra.top, mix: this.lightMix };
   }
 }

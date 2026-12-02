@@ -19,6 +19,22 @@ export function sameRect(from: Rect, to: Rect): boolean {
   );
 }
 
+/** Px on each side of a box. */
+export interface Insets {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
+
+/** No insets. */
+export const NO_INSETS: Readonly<Insets> = Object.freeze({ left: 0, right: 0, top: 0, bottom: 0 });
+
+/** `rect` moved by `dx` and `dy`. */
+export function shiftRect(rect: Rect, dx: number, dy: number): Rect {
+  return { left: rect.left + dx, right: rect.right + dx, top: rect.top + dy, bottom: rect.bottom + dy };
+}
+
 export interface Point {
   x: number;
   y: number;

@@ -1,7 +1,9 @@
 import type { JellyParams } from '@agar/core';
+import { NO_INSETS } from '@agar/core';
 import type { FocusEvent, KeyboardEvent, PointerEvent, RefObject } from 'react';
 import { useEffect } from 'react';
 
+import { followWidth, pullIn, reachOver } from '#internal/follow-width';
 import { clipToJelly } from '#internal/glass';
 import { noop } from '#internal/noop';
 import type { Jelly } from '#internal/use-jelly';
@@ -96,14 +98,26 @@ function isSwapping(root: HTMLElement): boolean {
 // Anything else places it there at once: the first layout, a font that loads
 // late, a new height, and a button hidden (0 wide) or shown again, which
 // would otherwise grow out of a sliver.
+//
+// A new width can move the button too (right-aligned or centred), and the
+// body measures from the button, so the body first moves back by as much,
+// to spring from where it was on screen. A label that gets shorter all at
+// once (plain text set when a Promise settles) leaves the body wider than
+// the canvas for a moment, so the canvas reaches over it until it's back:
+// without both, the jelly was cut off square at the canvas's edge for a
+// couple of frames.
 function layoutButton(jelly: Jelly, root: HTMLElement): void {
   const box = { left: 0, top: 0, right: root.clientWidth, bottom: root.clientHeight };
   const { rest } = jelly.body;
+  const moved = followWidth(root);
   const widthOnly = rest !== null && rest.bottom === box.bottom && rest.right > 0 && box.right > 0;
   if (widthOnly && isSwapping(root)) {
+    jelly.body.shift(-moved(rest.right - box.right), 0);
     jelly.body.morphTo(box);
+    reachOver(jelly, box, MARGIN);
   } else {
     jelly.body.place(box);
+    jelly.surface.setReach(NO_INSETS);
   }
 }
 
@@ -220,6 +234,7 @@ export function useButtonJelly(refs: ButtonJellyRefs, handlers: ButtonHandlers):
     body: { params: BUTTON_PARAMS },
     onLayout: layoutButton,
     onDraw: (jelly) => {
+      pullIn(jelly, MARGIN);
       clipToJelly(refs.glass.current, jelly);
     },
   });

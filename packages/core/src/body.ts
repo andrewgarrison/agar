@@ -10,7 +10,7 @@
 
 import { Edges } from './edges';
 import type { Point, Rect } from './geometry';
-import { sameRect } from './geometry';
+import { sameRect, shiftRect } from './geometry';
 import type { GoalBox } from './goal-shape';
 import { breathe, goalBox, reach, traceGoal } from './goal-shape';
 import { prefersReducedMotion } from './motion';
@@ -41,6 +41,14 @@ const OPACITY_STILL = 0.002;
 
 function ease(value: number, goal: number, rate: number): number {
   return value + (goal - value) * Math.min(1, rate);
+}
+
+// Moves interleaved x and y points by `dx` and `dy`, in place.
+function shiftPoints(pts: Float32Array, dx: number, dy: number): void {
+  for (let index = 0; index < pts.length; index += 2) {
+    pts[index] = (pts[index] ?? 0) + dx;
+    pts[index + 1] = (pts[index + 1] ?? 0) + dy;
+  }
 }
 
 export class JellyBody {
@@ -89,6 +97,32 @@ export class JellyBody {
   /** Where the body lives when idle, or null before the first `place`. */
   public get rest(): Rect | null {
     return this.home;
+  }
+
+  /** Where the edges are now, mid-move or not (`rest` is where they're heading). */
+  public get extent(): Rect {
+    const { left, right, top, bottom } = this.edges;
+    return { left: left.position, right: right.position, top: top.position, bottom: bottom.position };
+  }
+
+  /**
+   * Moves the whole body by `dx` and `dy` as it is, mid-wobble: its edges,
+   * where they're heading, its ring, its neck and its pointer. Use it when the
+   * container the body measures from moves, so the jelly stays where it was
+   * on screen (a right-aligned button whose label gets shorter).
+   */
+  public shift(dx: number, dy: number): void {
+    if (this.home === null) {
+      return;
+    }
+    this.home = shiftRect(this.home, dx, dy);
+    this.edges.shift(dx, dy);
+    this.ring.shift(dx, dy);
+    this.neck.shift(dx, dy);
+    if (this.pointer !== null) {
+      this.pointer = { x: this.pointer.x + dx, y: this.pointer.y + dy };
+    }
+    shiftPoints(this.pts, dx, dy);
   }
 
   /** Soft walls on the left and right: the body squashes against them. */
