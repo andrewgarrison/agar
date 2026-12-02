@@ -61,6 +61,20 @@
     "limit": "3.4 kB"
   },
   {
+    "name": "@agar/react/radio",
+    "path": "packages/react/dist/radio/index.js",
+    "import": "{ Radio, RadioGroup }",
+    "ignore": ["react", "react-dom", "@ui-sdk/react", "@ui-sdk/core"],
+    "limit": "13.5 kB"
+  },
+  {
+    "name": "@agar/react/radio (without @agar/core)",
+    "path": "packages/react/dist/radio/index.js",
+    "import": "{ Radio, RadioGroup }",
+    "ignore": ["react", "react-dom", "@ui-sdk/react", "@ui-sdk/core", "@agar/core"],
+    "limit": "2.3 kB"
+  },
+  {
     "name": "@agar/react/switch",
     "path": "packages/react/dist/switch/index.js",
     "import": "{ Switch }",
@@ -99,6 +113,6 @@
     "name": "@agar/react/styles.css",
     "path": "packages/react/dist/styles.css",
     "rolldown": false,
-    "limit": "4.6 kB"
+    "limit": "4.9 kB"
   }
 ]

@@ -81,7 +81,7 @@ const [accepted, setAccepted] = useState<CheckboxCheckedState>(false);
 - Do let the label be the target: the box is 20px, and the label makes it easy to hit.
 - Do use `readOnly`, not `disabled`, for a choice that's managed elsewhere, so keyboard users can still reach it and read its state.
 - Don't use a checkbox for a choice that takes effect straight away. Use a switch.
-- Don't use checkboxes for choices that rule each other out. Use radio buttons.
+- Don't use checkboxes for choices that rule each other out. Use [radio buttons](/radio).
 - Don't rely on the jelly to say anything. It's decoration: the state is in the markup.
 
 ## Accessibility

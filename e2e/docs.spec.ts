@@ -56,6 +56,7 @@ test.describe('docs for agents', () => {
       'button',
       'checkbox',
       'popover',
+      'radio',
       'switch',
       'tabs',
     ]) {
