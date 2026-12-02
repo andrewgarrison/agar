@@ -66,6 +66,19 @@ export class SurfaceRing {
     this.hasGoal = false;
   }
 
+  /**
+   * Moves the goal shape and its history by `dx` and `dy`, so the next step
+   * sees no goal motion: the wobble carries on as it was.
+   */
+  public shift(dx: number, dy: number): void {
+    for (const particle of this.particles) {
+      particle.goal.x += dx;
+      particle.goal.y += dy;
+      particle.lastX += dx;
+      particle.lastY += dy;
+    }
+  }
+
   /** Writes the ring's points (x and y interleaved) into `out` without stepping. */
   public pose(out: Float32Array): void {
     for (const [index, particle] of this.particles.entries()) {

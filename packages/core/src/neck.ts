@@ -9,6 +9,7 @@
 // covering its label. The trigger draws its own glass there.
 
 import type { Rect } from './geometry';
+import { shiftRect } from './geometry';
 
 /** How the neck looks this frame, for the renderer. */
 export interface NeckShape {
@@ -91,6 +92,13 @@ export class Neck {
   public detach(): void {
     this.goal = 0;
     this.hold = Infinity;
+  }
+
+  /** Moves the box by `dx` and `dy`, with the body (`JellyBody.shift`). */
+  public shift(dx: number, dy: number): void {
+    if (this.box !== null) {
+      this.box = shiftRect(this.box, dx, dy);
+    }
   }
 
   /** Removes the box and the mask. */

@@ -74,6 +74,19 @@ export class Edges {
     this.start();
   }
 
+  /** Moves every edge, and where it's heading, by `dx` and `dy`, keeping its velocity. */
+  public shift(dx: number, dy: number): void {
+    for (const [spring, by] of [
+      [this.left, dx],
+      [this.right, dx],
+      [this.top, dy],
+      [this.bottom, dy],
+    ] as const) {
+      spring.position += by;
+      spring.goal += by;
+    }
+  }
+
   /** A sideways move: the leading edge goes first, the trailing edge a beat later. */
   public moveTo(home: Rect, target: Rect): void {
     const { params } = this;
