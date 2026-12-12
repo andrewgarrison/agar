@@ -19,10 +19,15 @@ export default defineConfig({
     baseURL: `http://localhost:${PORT}`,
     trace: 'retain-on-failure',
   },
+  // Chromium runs everything: the visual baselines, axe and the interaction
+  // checks. Firefox and WebKit run only the @smoke tests, for what differs
+  // between engines: Safari's tab order, each renderer and its fallbacks, the
+  // popover's exit timing and Firefox's top layer. Axe reads the DOM, which
+  // is the same in every engine.
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
-    { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
-    { name: 'webkit', use: { ...devices['Desktop Safari'] } },
+    { name: 'firefox', use: { ...devices['Desktop Firefox'] }, grep: /@smoke/u },
+    { name: 'webkit', use: { ...devices['Desktop Safari'] }, grep: /@smoke/u },
   ],
   webServer: {
     // CI builds the docs app first and serves the production build.

@@ -15,6 +15,7 @@ import {
   webGLContexts,
 } from './jelly';
 import { tab } from './keyboard';
+import { SMOKE } from './smoke';
 
 function topics(page: Page): Locator {
   return page.getByRole('tablist', { name: 'Agar topics' });
@@ -130,7 +131,7 @@ test.describe('tabs', () => {
     await expectNoA11yViolations(page);
   });
 
-  test('Tab reaches the selected tab, then moves on to its panel', async ({ page }) => {
+  test('Tab reaches the selected tab, then moves on to its panel', SMOKE, async ({ page }) => {
     const list = await open(page);
     await page.getByRole('link', { name: 'View as Markdown' }).focus();
     await tab(page);
@@ -205,7 +206,7 @@ test.describe('tabs jelly', () => {
     expect(gap(await jellyHeight(list), height)).toBeLessThan(1.5);
   });
 
-  test('every surface shares one WebGL context', async ({ page }) => {
+  test('every surface shares one WebGL context', SMOKE, async ({ page }) => {
     await patchContexts(page);
     const list = await open(page);
     await expect(page.locator('[data-jelly="ready"]')).toHaveCount(3);
@@ -230,7 +231,7 @@ test.describe('tabs jelly', () => {
     expect(gap(await settledJelly(list, TINT), end)).toBeLessThan(1);
   });
 
-  test('falls back to Canvas 2D without WebGL', async ({ page }) => {
+  test('falls back to Canvas 2D without WebGL', SMOKE, async ({ page }) => {
     await patchContexts(page, ['webgl2', 'webgl']);
     const list = await open(page);
     const rest = await offsetFrom(list, 'Tokens');
@@ -247,18 +248,5 @@ test.describe('tabs jelly', () => {
     await expect(list.getByRole('tab', { name: 'Motion' })).toHaveAttribute('aria-selected', 'true');
     await expect(list).not.toHaveAttribute('data-jelly');
     await expect(list.locator('.agar-tabs-indicator')).toHaveCSS('opacity', '1');
-  });
-
-  test('matches the visual baseline @visual', async ({ page }, info) => {
-    test.skip(info.project.name !== 'chromium', 'Visual baselines are Chromium-only for now.');
-    test.skip(process.platform !== 'linux', 'Visual baselines are rendered on Linux in CI.');
-    await open(page);
-    const lists = await page.getByRole('tablist').all();
-    await Promise.all(
-      lists.map(async (list) => {
-        await settledJelly(list, TINT);
-      }),
-    );
-    await expect(page.locator('section').first()).toHaveScreenshot('tabs-examples.png');
   });
 });
