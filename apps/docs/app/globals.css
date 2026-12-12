@@ -296,11 +296,14 @@ h1 {
 
 /* Prose */
 
+/* Demos sit inside .prose, so these rules skip .preview: a component's own
+   headings, text and lists keep Agar's styles. :where keeps their weight. */
+
 .prose > :first-child {
   margin-top: 0;
 }
 
-.prose h2 {
+.prose h2:where(:not(.preview *)) {
   margin: 3rem 0 0.75rem;
   padding-top: 1.5rem;
   border-top: 1px solid var(--line);
@@ -309,35 +312,35 @@ h1 {
   letter-spacing: -0.02em;
 }
 
-.prose h3 {
+.prose h3:where(:not(.preview *)) {
   margin: 2rem 0 0.5rem;
   font-size: 1.125rem;
   letter-spacing: -0.01em;
 }
 
-.prose p,
-.prose li {
+.prose p:where(:not(.preview *)),
+.prose li:where(:not(.preview *)) {
   color: light-dark(#33333b, #c9c9d3);
 }
 
-.prose :where(p, li, td) > code,
-.prose :where(h2, h3, strong) code {
+.prose :where(p, li, td) > code:where(:not(.preview *)),
+.prose :where(h2, h3, strong) code:where(:not(.preview *)) {
   padding: 0.125em 0.375em;
   border-radius: 0.375rem;
   background: var(--raised);
   color: var(--text);
 }
 
-.prose ul,
-.prose ol {
+.prose ul:where(:not(.preview *)),
+.prose ol:where(:not(.preview *)) {
   padding-left: 1.25rem;
 }
 
-.prose li + li {
+.prose li + li:where(:not(.preview *)) {
   margin-top: 0.375rem;
 }
 
-.prose blockquote {
+.prose blockquote:where(:not(.preview *)) {
   margin: 1.5rem 0;
   padding: 0.25rem 1rem;
   border-left: 3px solid var(--agar-accent);
