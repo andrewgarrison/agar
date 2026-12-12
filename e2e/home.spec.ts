@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 
 import { expectNoA11yViolations } from './a11y';
 import { tab } from './keyboard';
+import { SMOKE } from './smoke';
 
 test.describe('docs home', () => {
   test('has no accessibility violations', async ({ page }) => {
@@ -15,7 +16,7 @@ test.describe('docs home', () => {
     await expect(page.getByRole('button', { name: 'Dark theme' })).toBeVisible();
   });
 
-  test('the first Tab reaches the skip link', async ({ page }) => {
+  test('the first Tab reaches the skip link', SMOKE, async ({ page }) => {
     await page.goto('/');
     await tab(page);
     const skip = page.getByRole('link', { name: 'Skip to content' });

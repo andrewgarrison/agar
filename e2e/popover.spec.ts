@@ -5,6 +5,7 @@ import { expectNoA11yViolations } from './a11y';
 import type { Measure } from './jelly';
 import { boxOf, isMonotonic, patchContexts, settledJelly, supportsWebGL2, trackJelly, webGLContexts } from './jelly';
 import { tab } from './keyboard';
+import { SMOKE } from './smoke';
 
 // Measures down the panel. The glass fades in, so count fainter pixels too.
 const DOWN: Measure = { axis: 'y', solid: 24 };
@@ -95,7 +96,7 @@ test.describe('popover', () => {
     await expectNoA11yViolations(page);
   });
 
-  test('opens from the keyboard and moves focus in', async ({ page }) => {
+  test('opens from the keyboard and moves focus in', SMOKE, async ({ page }) => {
     await open(page);
     await page.getByRole('link', { name: 'View as Markdown' }).focus();
     await tab(page);
@@ -157,7 +158,7 @@ test.describe('popover jelly', () => {
     expect(first).toBeLessThan(rest - (rest - from) / 2);
   });
 
-  test('keeps the panel up while the jelly shrinks back, then returns focus', async ({ page }) => {
+  test('keeps the panel up while the jelly shrinks back, then returns focus', SMOKE, async ({ page }) => {
     await open(page);
     await trigger(page).click();
     await settledJelly(panel(page), DOWN);
@@ -179,7 +180,7 @@ test.describe('popover jelly', () => {
     expect(await offCentre(page)).toBeLessThan(3);
   });
 
-  test('every surface shares one WebGL context', async ({ page }) => {
+  test('every surface shares one WebGL context', SMOKE, async ({ page }) => {
     await patchContexts(page);
     await open(page);
     await expect(page.locator('[data-jelly="ready"]')).toHaveCount(8);
@@ -201,7 +202,7 @@ test.describe('popover jelly', () => {
     expect(await closeAndTime(page)).toBeLessThan(EXIT_MS / 2);
   });
 
-  test('falls back to Canvas 2D without WebGL', async ({ page }) => {
+  test('falls back to Canvas 2D without WebGL', SMOKE, async ({ page }) => {
     await patchContexts(page, ['webgl2', 'webgl']);
     await open(page);
     await trigger(page).click();
@@ -219,15 +220,5 @@ test.describe('popover jelly', () => {
     await page.keyboard.press('Escape');
     await expect(panel(page)).toBeHidden();
     await expect(trigger(page)).toBeFocused();
-  });
-
-  test('matches the visual baseline @visual', async ({ page }, info) => {
-    test.skip(info.project.name !== 'chromium', 'Visual baselines are Chromium-only for now.');
-    test.skip(process.platform !== 'linux', 'Visual baselines are rendered on Linux in CI.');
-    await open(page);
-    await trigger(page).click();
-    await settledJelly(panel(page), DOWN);
-    await page.mouse.move(0, 0);
-    await expect(page).toHaveScreenshot('popover-open.png');
   });
 });

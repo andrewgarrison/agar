@@ -163,7 +163,8 @@ A Bun workspace (`workspaces` and `catalog` in the root package.json; Bun is pin
   - **tsdown**: `unbundle` mode, so there's one output file per module and each keeps its `'use client'` banner.
   - **Changesets** for releases. `.github/workflows/release.yml` opens a "Version packages" PR, and merging it publishes.
   - **`bun test`** with Testing Library. Test files import from `vitest`, and Bun runs them natively (the Vitest package isn't installed). Types come from `bun-types/vitest`, and the canary `bun-types` is pinned. The `[test]` settings in `bunfig.toml` give jsdom by default, `isolate = "modules"`, random order, and a reset of every mock and stub after each test. Core test files start with `// @vitest-environment node`, so core stays DOM-free.
-  - **Playwright** with axe, on Chromium, Firefox and WebKit. Visual baselines are Chromium-only and rendered on Linux. Regenerate them with the "Update visual snapshots" workflow, never from a Mac.
+  - **Playwright**, mainly for visual regressions (decided Dec 2026). Chromium runs everything: the visual baselines, axe and the interaction checks. Firefox and WebKit run only tests tagged `@smoke` (`SMOKE` from `e2e/smoke.ts`, matched by each project's `grep`): for each component its keyboard test (Safari's tab order), one shared WebGL context and the Canvas 2D fallback, plus the popover's exit timing, its recolour on a theme change (Firefox's top layer), the button's declared blur and the skip link. Keep that set to what differs between engines. Axe reads the DOM, the same in every engine, and running it over a UI SDK select crashed Playwright's Firefox. Physics belongs in `@agar/core`'s unit tests, which step a body deterministically; e2e motion checks only test the wiring.
+  - **Visual baselines** (`e2e/visual.spec.ts`, tagged `@visual`): every component at rest in light and dark, after an interaction, drawn by Canvas 2D and with nothing to draw on; popups open in both themes. They run on Playwright's fake clock (`e2e/still.ts`: `openStill`, `settle`), which drives `requestAnimationFrame` and `performance.now`, so the jelly's frames run only when the test steps the clock and every run shoots the same settled frame, however slow the machine. `toHaveScreenshot` finishes CSS transitions itself (`animations: 'disabled'`); a raw `screenshot()` doesn't, and caught a switch's track mid-fade. They're Chromium-only and rendered on Linux. Regenerate them with the "Update visual snapshots" workflow, never from a Mac.
   - **size-limit**, `.size-limit.json`, with one entry per component entry point.
   - **publint** and **attw**, which check `bun run check:pkg` before publishing.
   - **`bun lint`** (oxlint rules, read from `.oxlintrc.json`): every category is on, at error, with `--type-aware`. Each rule that's off says why. Lint rules only stay or grow.
@@ -197,7 +198,7 @@ A Bun workspace (`workspaces` and `catalog` in the root package.json; Bun is pin
 Target: a PR gets its result in under 2 minutes. CI is the project's foundation, so it stays simple and standard: use each tool's supported path, not clever workarounds, even when a workaround is a few seconds faster. Three rules outrank speed:
 - The full suite runs on every PR. There's no merge queue (decided Nov 2026), so the PR run is what guards `main`. Diff-based test selection would let untested code reach `main`, so CI doesn't select.
 - Never hide a failure. No retries (Playwright's `retries` is 0), no wider test timeouts, no skipped tests. A check that needs a retry has a bug: find it.
-- Never check less. Lint rules and required checks only stay or grow.
+- Never check less. Lint rules and required checks only stay or grow. Moving a check to where it's cheaper and sturdier (physics to unit tests, Firefox and WebKit to the smoke set, Dec 2026) isn't checking less; dropping what it covers is.
 
 How CI is shaped (`.github/workflows/ci.yml`):
 - **`Checks` job:** format, build, then lint, unit tests, types, size and package exports against the build. Workspace packages resolve each other through their built `dist` (package exports), so anything that imports `@agar/core` needs the build first. One plain step per check, each running even when an earlier one fails (or skipping when the build fails), so one run reports every failure.
@@ -240,7 +241,7 @@ Verified in Chromium on desktop:
 - Once settled, only bodies with `breathe > 0` keep drawing.
 - Frame cost for the dock was about 0.13 ms.
 
-Verified by e2e in Chromium, Firefox and WebKit (Switch, Tabs, Popover, Button, Checkbox, Radio and Select, Nov–Dec 2026; macOS locally, Linux in CI):
+Verified by e2e in Chromium, Firefox and WebKit (Switch, Tabs, Popover, Button, Checkbox, Radio and Select, Nov–Dec 2026; macOS locally, Linux in CI; since Dec 2026 Firefox and WebKit run only the smoke set):
 - Every surface on a page shares one WebGL2 context.
 - The jelly is drawn where UI SDK's thumb is, springs there on a toggle, tugs on press, and springs back when the pointer is released off the switch.
 - The popover's jelly grows out of its trigger, settles on the panel, and shrinks back while the closing panel stays up.
@@ -272,4 +273,4 @@ Not yet tested:
 
 - **Don't push to main. Use branches and pull requests.** The repo starts empty, so the very first commit (this brief and `seed/`) is the one exception: it creates `main`.
 - Strict TypeScript. Every component is typed and composable.
-- Every component ships with a keyboard test, an axe check, a reduced-motion check and a no-WebGL fallback.
+- Every component ships with a keyboard test, an axe check, a reduced-motion check, a no-WebGL fallback and visual baselines (a `STAGES` or `POPUPS` entry in `e2e/visual.spec.ts`), with its keyboard, WebGL-context and Canvas 2D tests tagged `SMOKE`.

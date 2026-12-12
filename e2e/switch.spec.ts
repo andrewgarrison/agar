@@ -15,6 +15,7 @@ import {
   webGLContexts,
 } from './jelly';
 import { tab } from './keyboard';
+import { SMOKE } from './smoke';
 
 function airplane(page: Page): Locator {
   return page.getByRole('switch', { name: 'Airplane mode' });
@@ -61,7 +62,7 @@ test.describe('switch', () => {
     await expect(root).toHaveAttribute('aria-checked', 'true');
   });
 
-  test('Tab skips a disabled switch and reaches a read-only one, which stays put', async ({ page }) => {
+  test('Tab skips a disabled switch and reaches a read-only one, which stays put', SMOKE, async ({ page }) => {
     const root = await open(page);
     await root.focus();
     await tab(page);
@@ -106,7 +107,7 @@ test.describe('switch jelly', () => {
     expect(gap(await settledJelly(root), rest)).toBeLessThan(0.25);
   });
 
-  test('every surface shares one WebGL context', async ({ page }) => {
+  test('every surface shares one WebGL context', SMOKE, async ({ page }) => {
     await patchContexts(page);
     const root = await open(page);
     await expect(page.locator('[data-jelly="ready"]')).toHaveCount(4);
@@ -130,7 +131,7 @@ test.describe('switch jelly', () => {
     expect(gap(await settledJelly(root), end)).toBeLessThan(1);
   });
 
-  test('falls back to Canvas 2D without WebGL', async ({ page }) => {
+  test('falls back to Canvas 2D without WebGL', SMOKE, async ({ page }) => {
     await patchContexts(page, ['webgl2', 'webgl']);
     const root = await open(page);
     await clickAndLeave(page, root);
@@ -146,18 +147,5 @@ test.describe('switch jelly', () => {
     await expect(root).toHaveAttribute('aria-checked', 'true');
     await expect(root).not.toHaveAttribute('data-jelly');
     await expect(root.locator('.agar-switch-thumb')).toHaveCSS('opacity', '1');
-  });
-
-  test('matches the visual baseline @visual', async ({ page }, info) => {
-    test.skip(info.project.name !== 'chromium', 'Visual baselines are Chromium-only for now.');
-    test.skip(process.platform !== 'linux', 'Visual baselines are rendered on Linux in CI.');
-    await open(page);
-    const switches = await page.getByRole('switch').all();
-    await Promise.all(
-      switches.map(async (root) => {
-        await settledJelly(root);
-      }),
-    );
-    await expect(page.locator('section').first()).toHaveScreenshot('switch-examples.png');
   });
 });

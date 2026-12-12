@@ -15,6 +15,7 @@ import {
   webGLContexts,
 } from './jelly';
 import { tab } from './keyboard';
+import { SMOKE } from './smoke';
 
 // The circle is 22px, and a cap of clear jelly glass sits on it, checked or
 // not. It swells 1.5px past every side on keyboard focus.
@@ -91,7 +92,7 @@ test.describe('radio', () => {
     await expectNoA11yViolations(page);
   });
 
-  test('Tab lands on the checked radio, and arrow keys move the choice', async ({ page }) => {
+  test('Tab lands on the checked radio, and arrow keys move the choice', SMOKE, async ({ page }) => {
     await open(page);
     await page.getByRole('link', { name: 'View as Markdown' }).focus();
     await tab(page);
@@ -182,7 +183,7 @@ test.describe('radio jelly', () => {
 });
 
 test.describe('radio jelly drawing', () => {
-  test('every surface shares one WebGL context', async ({ page }) => {
+  test('every surface shares one WebGL context', SMOKE, async ({ page }) => {
     await patchContexts(page);
     await open(page);
     await expect(page.locator('[data-jelly="ready"]')).toHaveCount(6);
@@ -206,7 +207,7 @@ test.describe('radio jelly drawing', () => {
     expect(furthest(path)).toBeLessThanOrEqual(atRest + 2 * LIFT + 0.5);
   });
 
-  test('falls back to Canvas 2D without WebGL', async ({ page }) => {
+  test('falls back to Canvas 2D without WebGL', SMOKE, async ({ page }) => {
     await patchContexts(page, ['webgl2', 'webgl']);
     await open(page);
     const width = await settledJelly(standard(page), FLAT);
@@ -224,19 +225,5 @@ test.describe('radio jelly drawing', () => {
     await expect(root).not.toHaveAttribute('data-jelly');
     await expect(fillOf(root)).toHaveCSS('clip-path', FULL);
     await expect(fillOf(root)).toHaveCSS('background-color', 'rgb(126, 34, 206)');
-  });
-
-  test('matches the visual baseline @visual', async ({ page }, info) => {
-    test.skip(info.project.name !== 'chromium', 'Visual baselines are Chromium-only for now.');
-    test.skip(process.platform !== 'linux', 'Visual baselines are rendered on Linux in CI.');
-    await open(page);
-    await page.mouse.move(0, 0);
-    const roots = await page.locator('.agar-radio[data-jelly="ready"]').all();
-    await Promise.all(
-      roots.map(async (root) => {
-        await stillCanvas(root);
-      }),
-    );
-    await expect(page.locator('section').first()).toHaveScreenshot('radio-examples.png');
   });
 });

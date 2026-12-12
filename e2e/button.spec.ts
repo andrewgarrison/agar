@@ -14,6 +14,7 @@ import {
   webGLContexts,
 } from './jelly';
 import { tab } from './keyboard';
+import { SMOKE } from './smoke';
 
 // Glass jelly is faint: its body reads 36 to 60 alpha, far below the
 // default cutoff (128), so count fainter pixels as jelly.
@@ -90,7 +91,7 @@ test.describe('button', () => {
     await expect(save).toBeFocused();
   });
 
-  test('Tab skips a disabled button and reaches one that stays focusable', async ({ page }) => {
+  test('Tab skips a disabled button and reaches one that stays focusable', SMOKE, async ({ page }) => {
     await open(page);
     await page.getByRole('button', { name: 'Sync' }).focus();
     await tab(page);
@@ -160,7 +161,7 @@ test.describe('button jelly', () => {
     expect(gap(await settledJelly(save, HEIGHT), rest)).toBeLessThan(0.5);
   });
 
-  test('every surface shares one WebGL context', async ({ page }) => {
+  test('every surface shares one WebGL context', SMOKE, async ({ page }) => {
     await patchContexts(page);
     const root = await open(page);
     await expect(page.locator('[data-jelly="ready"]')).toHaveCount(6);
@@ -185,7 +186,7 @@ test.describe('button jelly', () => {
     expect(gap(await settledJelly(root, HEIGHT), rest)).toBeLessThan(0.5);
   });
 
-  test('falls back to Canvas 2D without WebGL', async ({ page }) => {
+  test('falls back to Canvas 2D without WebGL', SMOKE, async ({ page }) => {
     await patchContexts(page, ['webgl2', 'webgl']);
     const root = await open(page);
     const box = await boxOf(root);
@@ -200,18 +201,5 @@ test.describe('button jelly', () => {
     await expect(root).toBeVisible();
     await expect(root).not.toHaveAttribute('data-jelly');
     await expect(root.locator('.agar-button-glass')).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
-  });
-
-  test('matches the visual baseline @visual', async ({ page }, info) => {
-    test.skip(info.project.name !== 'chromium', 'Visual baselines are Chromium-only for now.');
-    test.skip(process.platform !== 'linux', 'Visual baselines are rendered on Linux in CI.');
-    await open(page);
-    const buttons = await page.locator('.agar-button').all();
-    await Promise.all(
-      buttons.map(async (root) => {
-        await settledJelly(root, { solid: GLASS });
-      }),
-    );
-    await expect(page.locator('section').first()).toHaveScreenshot('button-examples.png');
   });
 });

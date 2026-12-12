@@ -5,6 +5,7 @@ import type { Measure } from './jelly';
 import { boxOf, settledJelly, stillCanvas, supportsWebGL2 } from './jelly';
 import type { Pixel } from './screen';
 import { contrast, luminance, middle, shot, spread } from './screen';
+import { SMOKE } from './smoke';
 
 // Glass jelly is faint (its body reads 36 to 60 alpha), so count fainter
 // pixels than the default cutoff as jelly, as button.spec.ts does.
@@ -154,7 +155,7 @@ test.describe('button glass', () => {
     expect(turned).toBe(2 * Number(await supportsWebGL2(page)));
   });
 
-  test('declares a backdrop blur', async ({ page }) => {
+  test('declares a backdrop blur', SMOKE, async ({ page }) => {
     await open(page);
     const filter = await backdropFilter(button(page, 'Publish'));
     expect(filter).toMatch(/blur\(/u);

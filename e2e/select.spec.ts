@@ -5,6 +5,7 @@ import { expectNoA11yViolations } from './a11y';
 import type { Measure } from './jelly';
 import { boxOf, isMonotonic, patchContexts, settledJelly, supportsWebGL2, trackJelly, webGLContexts } from './jelly';
 import { tab } from './keyboard';
+import { SMOKE } from './smoke';
 
 // Measures down the panel. The glass fades in, so count fainter pixels too.
 const DOWN: Measure = { axis: 'y', solid: 24 };
@@ -124,7 +125,7 @@ test.describe('select', () => {
     await expect(list(page).getByRole('option', { name: 'Grape' })).toBeFocused();
   });
 
-  test('chooses with the arrow keys and Enter, and returns focus to the trigger', async ({ page }) => {
+  test('chooses with the arrow keys and Enter, and returns focus to the trigger', SMOKE, async ({ page }) => {
     await open(page);
     await trigger(page).focus();
     await page.keyboard.press('Enter');
@@ -196,7 +197,7 @@ test.describe('select panel jelly', () => {
     await expect(trigger(page)).toBeFocused();
   });
 
-  test('every surface shares one WebGL context', async ({ page }) => {
+  test('every surface shares one WebGL context', SMOKE, async ({ page }) => {
     await patchContexts(page);
     await open(page);
     // Three selects: each trigger's glass, its panel, and its highlight.
@@ -207,7 +208,7 @@ test.describe('select panel jelly', () => {
     expect(made).toBe(Number(await supportsWebGL2(page)));
   });
 
-  test('falls back to Canvas 2D without WebGL', async ({ page }) => {
+  test('falls back to Canvas 2D without WebGL', SMOKE, async ({ page }) => {
     await patchContexts(page, ['webgl2', 'webgl']);
     await open(page);
     await trigger(page).click();
@@ -234,17 +235,6 @@ test.describe('select panel jelly', () => {
     await list(page).getByRole('option', { name: 'Lime' }).click();
     await expect(list(page)).toBeHidden();
     await expect(trigger(page)).toHaveText('Lime');
-  });
-
-  test('matches the visual baseline @visual', async ({ page }, info) => {
-    test.skip(info.project.name !== 'chromium', 'Visual baselines are Chromium-only for now.');
-    test.skip(process.platform !== 'linux', 'Visual baselines are rendered on Linux in CI.');
-    await open(page);
-    await trigger(page).click();
-    await settledJelly(content(page), DOWN);
-    await settledHighlight(page);
-    await page.mouse.move(0, 0);
-    await expect(page).toHaveScreenshot('select-open.png');
   });
 });
 
