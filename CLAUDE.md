@@ -6,6 +6,20 @@ The name: agar is the seaweed gelatin that makes jelly set. It is also the start
 
 This file is the project brief. It started as a handoff from a spike built inside the agarrison.dev repo, which proved the approach. Keep it up to date as decisions change.
 
+## Writing code here
+
+Write within these from the first draft. `bun run lint:fix` and `bun fmt` fix formatting and imports, but none of these: each needs a decision, so they cost a round of rework when they're found afterwards. A hook lints every file as it's written (`.claude/hooks/lint-file.sh`).
+
+- **Small functions.** At most 10 statements and 50 lines per function, components included. Split work into named helpers and hooks (`useXJelly`, `follow`, `appear`), and put module-level constants outside.
+- **One component per file**, demos and tests too. A second piece of JSX in the same file is a lowercase function returning JSX (`grouped()`), not a component.
+- **Tests:** at most 5 `expect`s and 10 statements per test, `expect.assertions(n)` first, and no conditionals (`if`, `?.`, `? :`) in a test body: put type guards in helpers (`formNamed()`), and split a test that checks two things.
+- **React Compiler:** never read a ref out of an object during render (pass `ref={canvasRef}`, not `ref={refs.canvas}`), give each hook's refs their own component, and no JSX as a default prop (use a module constant).
+- **Props for UI SDK parts** are redeclared without `| undefined` (`exactOptionalPropertyTypes`), with `readonly`. Compose the consumer's handlers inside the binding hook, consumer's first.
+- **Explicit return types** on every exported function (`isolatedDeclarations`), and type imports as `import type`.
+- **No `../` imports:** shared code goes in `src/internal`, imported as `#internal/*`.
+- **Comments** say why, in plain sentences, like the code around them.
+- **Lint while you go** with `bun lint --no-script --type-aware <files>`. Plain `bun lint` lints the whole repo, untracked folders included.
+
 ## Goals
 
 - **A publishable package.** Use semantic versioning with a changelog. Keep it tree-shakeable, with a tracked bundle size.
