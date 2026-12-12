@@ -75,6 +75,20 @@
     "limit": "2.4 kB"
   },
   {
+    "name": "@agar/react/select",
+    "path": "packages/react/dist/select/index.js",
+    "import": "{ Select, SelectLabel, SelectTrigger, SelectValue, SelectContent, SelectItem, SelectGroup, SelectGroupLabel, SelectSeparator }",
+    "ignore": ["react", "react-dom", "@ui-sdk/react", "@ui-sdk/core"],
+    "limit": "15.4 kB"
+  },
+  {
+    "name": "@agar/react/select (without @agar/core)",
+    "path": "packages/react/dist/select/index.js",
+    "import": "{ Select, SelectLabel, SelectTrigger, SelectValue, SelectContent, SelectItem, SelectGroup, SelectGroupLabel, SelectSeparator }",
+    "ignore": ["react", "react-dom", "@ui-sdk/react", "@ui-sdk/core", "@agar/core"],
+    "limit": "4 kB"
+  },
+  {
     "name": "@agar/react/switch",
     "path": "packages/react/dist/switch/index.js",
     "import": "{ Switch }",
@@ -113,6 +127,6 @@
     "name": "@agar/react/styles.css",
     "path": "packages/react/dist/styles.css",
     "rolldown": false,
-    "limit": "5.8 kB"
+    "limit": "6.7 kB"
   }
 ]

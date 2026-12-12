@@ -56,7 +56,7 @@ const OPEN_SPRINGS = {
   settleZ: PANEL_PARAMS.settleZ,
 } as const;
 
-export interface PopoverJellyRefs {
+export interface PanelJellyRefs {
   readonly content: RefObject<HTMLDivElement | null>;
   readonly canvas: RefObject<HTMLCanvasElement | null>;
   readonly trigger: RefObject<HTMLButtonElement | null>;
@@ -229,7 +229,7 @@ function observeOpen(content: HTMLElement, onChange: (open: boolean) => void): (
 // UI SDK owns opening and closing. When it opens the panel, wait a frame for
 // it to be placed, then grow the jelly out of the trigger. When it closes,
 // shrink the jelly back.
-function useFollowOpen(refs: PopoverJellyRefs, jellyRef: RefObject<Jelly | null>, frameRef: RefObject<number>): void {
+function useFollowOpen(refs: PanelJellyRefs, jellyRef: RefObject<Jelly | null>, frameRef: RefObject<number>): void {
   useEffect(() => {
     const content = refs.content.current;
     if (content === null) {
@@ -258,12 +258,13 @@ function useFollowOpen(refs: PopoverJellyRefs, jellyRef: RefObject<Jelly | null>
 }
 
 /**
- * Drives a glass jelly from UI SDK's popover state: it grows out of the
- * trigger as the panel opens, follows the panel's size while it's open, and
+ * Drives a glass jelly from the `data-open` state UI SDK writes on a popup
+ * (a popover's panel, a select's list): it grows out of the trigger as the
+ * panel opens, follows the panel's size while it's open, and
  * shrinks back as it closes. It only reads that state: it never opens or
  * closes anything.
  */
-export function usePopoverJelly(refs: PopoverJellyRefs): void {
+export function usePanelJelly(refs: PanelJellyRefs): void {
   const frameRef = useRef(0);
   const jellyRef = useJelly(refs.content, refs.canvas, {
     material: 'glass',

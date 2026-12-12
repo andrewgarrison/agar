@@ -4,6 +4,7 @@ import { ButtonExamples } from './button';
 import { CheckboxExamples } from './checkbox';
 import { PopoverExamples } from './popover';
 import { RadioExamples } from './radio';
+import { SelectExamples } from './select';
 import { SwitchExamples } from './switch';
 import { TabsExamples } from './tabs';
 
@@ -13,6 +14,7 @@ export const DEMOS: Readonly<Partial<Record<string, ComponentType>>> = {
   checkbox: CheckboxExamples,
   popover: PopoverExamples,
   radio: RadioExamples,
+  select: SelectExamples,
   switch: SwitchExamples,
   tabs: TabsExamples,
 };

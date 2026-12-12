@@ -32,6 +32,7 @@
     "./checkbox": "./dist/checkbox/index.js",
     "./popover": "./dist/popover/index.js",
     "./radio": "./dist/radio/index.js",
+    "./select": "./dist/select/index.js",
     "./switch": "./dist/switch/index.js",
     "./tabs": "./dist/tabs/index.js",
     "./visually-hidden": "./dist/visually-hidden/index.js",

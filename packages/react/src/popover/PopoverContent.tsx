@@ -4,9 +4,9 @@ import { use, useMemo, useRef } from 'react';
 
 import { classNames } from '#internal/class-names';
 import { useMergedRef } from '#internal/refs';
+import { usePanelJelly } from '#internal/use-panel-jelly';
 
 import { TriggerContext } from './context';
-import { usePopoverJelly } from './use-popover-jelly';
 
 /** Which side of the trigger the popover opens on. `start` and `end` follow the reading direction. */
 export type PopoverSide = 'top' | 'bottom' | 'left' | 'right' | 'start' | 'end';
@@ -63,7 +63,7 @@ export function PopoverContent({
   const contentRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const refs = useMemo(() => ({ content: contentRef, canvas: canvasRef, trigger: triggerRef }), [triggerRef]);
-  usePopoverJelly(refs);
+  usePanelJelly(refs);
   return (
     <PopoverContentPart
       {...props}

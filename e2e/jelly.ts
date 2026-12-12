@@ -25,6 +25,11 @@ export interface Measure {
    */
   readonly press?: ElementHandle | null;
   /**
+   * Presses this key on the focused element, as a keydown, in the same task
+   * that starts sampling, like `press` does for a click.
+   */
+  readonly key?: string | null;
+  /**
    * What to read: the jelly's `centre` (the default), or its `extent`, how far
    * it reaches along the axis in CSS px, which a squish changes.
    */
@@ -54,10 +59,19 @@ export interface Measure {
 export async function trackJelly(
   root: Locator,
   frames: number,
-  { axis = 'x', solid = 128, press = null, of = 'centre', during = null, skip = 0, atPress = null }: Measure = {},
+  {
+    axis = 'x',
+    solid = 128,
+    press = null,
+    key = null,
+    of = 'centre',
+    during = null,
+    skip = 0,
+    atPress = null,
+  }: Measure = {},
 ): Promise<(number | null)[]> {
   const samples = await root.evaluate(
-    async (element, { count, down, cutoff, button, extent, attribute, wait, changedBy }) => {
+    async (element, { count, down, cutoff, button, keyName, extent, attribute, wait, changedBy }) => {
       const canvas = element.querySelector('canvas');
       const context = canvas?.getContext('2d');
       if (!canvas || !context) {
@@ -122,8 +136,11 @@ export async function trackJelly(
         const caught = await promise;
         return caught;
       };
-      // Clicks before its first await, so the click happens in the caller's step.
+      // Clicks (or presses the key) before its first await, so it happens in the caller's step.
       const clickAndCatch = async (changed: string | null): Promise<(number | null)[]> => {
+        if (keyName !== null) {
+          document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key: keyName, bubbles: true }));
+        }
         if (!(button instanceof HTMLElement)) {
           return [];
         }
@@ -144,6 +161,7 @@ export async function trackJelly(
       down: axis === 'y',
       cutoff: solid,
       button: press,
+      keyName: key,
       extent: of === 'extent',
       attribute: during,
       wait: during === null ? 0 : skip,
@@ -275,22 +293,4 @@ export async function webGLContexts(page: Page): Promise<number> {
 export async function supportsWebGL2(page: Page): Promise<boolean> {
   const supported = await page.evaluate(() => document.createElement('canvas').getContext('webgl2') !== null);
   return supported;
-}
-
-/** The jelly's colour at the middle of a component's canvas, as [red, green, blue, alpha] bytes. */
-export async function middleColour(content: Locator): Promise<number[]> {
-  const colour = await content.evaluate((element) => {
-    const canvas = element.querySelector('canvas');
-    const context = canvas?.getContext('2d');
-    if (!canvas || !context) {
-      throw new Error('no jelly canvas');
-    }
-    return [...context.getImageData(Math.floor(canvas.width / 2), Math.floor(canvas.height / 2), 1, 1).data];
-  });
-  return colour;
-}
-
-/** How far apart two colours are, in the largest channel's bytes. */
-export function colourGap(from: readonly number[], to: readonly number[]): number {
-  return Math.max(...to.map((channel, index) => Math.abs(channel - (from[index] ?? 0))));
 }
