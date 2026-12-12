@@ -28,7 +28,9 @@ jobs:
       - uses: ./.github/actions/setup
       - run: bunx playwright install --only-shell chromium
       - run: bun run build && bun run docs:build
-      - run: bun run e2e --project=chromium --grep @visual --update-snapshots
+      # "all" rewrites every shot: the default rewrites only failing ones, and a
+      # change under the 1% tolerance would leave a stale baseline behind.
+      - run: bun run e2e --project=chromium --grep @visual --update-snapshots=all
         env:
           CI: 'true'
       - name: Commit baselines
