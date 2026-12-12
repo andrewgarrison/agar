@@ -1198,4 +1198,235 @@
       display: none;
     }
   }
+
+  /* === Select === */
+  /* The trigger is an Agar button (.agar-button), so it takes the button's
+     look; the list is a glass panel, like the popover's. */
+  .agar-select-label {
+    margin: 0 0 6px;
+    color: var(--agar-select-label-text, light-dark(#171717, #fff));
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: default;
+  }
+
+  .agar-select-trigger {
+    --agar-select-placeholder: light-dark(#4b5563, #a7b0bd);
+
+    min-width: 10rem;
+    justify-content: flex-start;
+    font-weight: 500;
+  }
+
+  .agar-select-trigger .agar-button-label {
+    flex: 1;
+    justify-content: space-between;
+    min-width: 0;
+  }
+
+  .agar-select-value {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .agar-select-value[data-placeholder] {
+    color: var(--agar-select-placeholder);
+  }
+
+  .agar-select-chevron {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin-inline-end: -4px;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: rotate 300ms cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+
+  .agar-select-trigger[data-open] .agar-select-chevron {
+    rotate: 180deg;
+  }
+
+  /* The list. The jelly draws its glass; until it's ready, and whenever it
+     can't draw, a plain panel shows instead. Text on either keeps 4.5:1. */
+  .agar-select-content {
+    --agar-select-radius: 20px;
+    --agar-select-max-height: 20rem;
+    /* The plain panel matches the glass jelly. Set --agar-jelly-tint to
+       recolour both. */
+    --agar-select-panel: light-dark(#fff, #2b2e33);
+    --agar-select-edge: light-dark(rgb(100 115 135 / 0.35), rgb(255 255 255 / 0.18));
+    --agar-select-text: light-dark(#0b1b2b, #fff);
+    --agar-select-muted: light-dark(#3d4654, rgb(255 255 255 / 0.78));
+    /* The highlighted option, until the jelly draws and without a canvas.
+       It matches the tint jelly that stands in for it. */
+    --agar-select-highlight: light-dark(rgb(3 30 55 / 0.1), rgb(255 255 255 / 0.14));
+
+    box-sizing: border-box;
+    min-width: var(--anchor-width, 10rem);
+    max-width: calc(100vw - 32px);
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    border-radius: var(--agar-select-radius);
+    background: transparent;
+    color: var(--agar-select-text);
+    font-size: 0.875rem;
+  }
+
+  /* Firefox doesn't pass color-scheme down into an open popover in the top
+     layer: set it on the list, as on the popover's panel. */
+  :root[data-theme='light'] .agar-select-content {
+    color-scheme: light;
+  }
+
+  :root[data-theme='dark'] .agar-select-content {
+    color-scheme: dark;
+  }
+
+  .agar-select-content:not([data-jelly='ready']) {
+    border: 1px solid var(--agar-select-edge);
+    background: var(--agar-jelly-tint, var(--agar-select-panel));
+  }
+
+  /* As on the popover: the closing list changes nothing you can see until
+     the jelly has tucked back into the trigger. */
+  .agar-select-content[data-jelly='ready'][data-ending-style] {
+    visibility: hidden;
+    transition: visibility 0s linear 360ms;
+  }
+
+  /* Scrolls when the list is taller than the room it has. */
+  .agar-select-viewport {
+    position: relative;
+    z-index: 1;
+    max-height: min(var(--agar-select-max-height), var(--available-height, 100vh));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: inherit;
+    scrollbar-width: thin;
+    transition:
+      opacity 180ms ease 60ms,
+      translate 220ms ease 40ms;
+  }
+
+  .agar-select-content[data-starting-style] .agar-select-viewport {
+    opacity: 0;
+    translate: 0 -4px;
+  }
+
+  .agar-select-content[data-ending-style] .agar-select-viewport {
+    opacity: 0;
+    transition-delay: 0ms;
+    transition-duration: 120ms;
+  }
+
+  /* The options' own box. It scrolls with them, and clips the highlight
+     jelly behind them to itself. */
+  .agar-select-list {
+    /* The highlight is its own jelly: a panel's tint would make it vanish into the panel. */
+    --agar-jelly-tint: var(--agar-select-highlight-tint);
+    --agar-jelly-tint-bottom: var(--agar-select-highlight-tint);
+    position: relative;
+    padding: 6px;
+    overflow: clip;
+  }
+
+  .agar-select-item {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-sizing: border-box;
+    min-height: 36px;
+    padding: 6px 12px 6px 14px;
+    border-radius: 18px;
+    outline: none;
+    cursor: default;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .agar-select-item[data-selected] {
+    font-weight: 600;
+  }
+
+  .agar-select-item[data-disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .agar-select-list:not([data-jelly='ready']) .agar-select-item[data-highlighted] {
+    background: var(--agar-select-highlight);
+  }
+
+  .agar-select-item-indicator {
+    display: inline-flex;
+    flex: none;
+  }
+
+  .agar-select-item-indicator svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .agar-select-group-label {
+    position: relative;
+    z-index: 1;
+    padding: 8px 14px 4px;
+    color: var(--agar-select-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .agar-select-separator {
+    position: relative;
+    z-index: 1;
+    height: 1px;
+    margin: 6px 10px;
+    background: var(--agar-select-edge);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .agar-select-chevron,
+    .agar-select-viewport {
+      transition: none;
+    }
+
+    /* The jelly vanishes at once, so there's nothing to wait for. */
+    .agar-select-content[data-jelly='ready'][data-ending-style] {
+      transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    /* The jellies are drawn in fixed colours, so show a system-coloured
+       panel and highlight. */
+    .agar-select-content,
+    .agar-select-content[data-jelly='ready'] {
+      border: 1px solid CanvasText;
+      background: Canvas;
+    }
+
+    .agar-select-content .agar-jelly-canvas {
+      display: none;
+    }
+
+    .agar-select-item[data-highlighted],
+    .agar-select-list:not([data-jelly='ready']) .agar-select-item[data-highlighted] {
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
 }

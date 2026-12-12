@@ -71,6 +71,12 @@ export const PAGES: readonly DocPage[] = [
     group: 'Components',
   },
   {
+    slug: 'select',
+    title: 'Select',
+    description: 'Pick one option from a list that drips out of its trigger, with a jelly that follows your choice.',
+    group: 'Components',
+  },
+  {
     slug: 'switch',
     title: 'Switch',
     description: 'Turn a setting on or off, straight away, with a jelly thumb.',

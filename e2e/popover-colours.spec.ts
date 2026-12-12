@@ -1,8 +1,9 @@
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
+import { colourGap, middleColour } from './colour';
 import type { Measure } from './jelly';
-import { colourGap, middleColour, patchContexts, settledJelly } from './jelly';
+import { patchContexts, settledJelly } from './jelly';
 
 // Measures down the panel. The glass fades in, so count fainter pixels too.
 const DOWN: Measure = { axis: 'y', solid: 24 };
